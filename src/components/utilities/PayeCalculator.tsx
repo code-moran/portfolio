@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 
+type EngagementType = "permanent" | "contract" | "part-time" | "consultancy";
+
 const currencyFormatter = new Intl.NumberFormat("en-KE", {
   style: "currency",
   currency: "KES",
@@ -9,7 +11,8 @@ const currencyFormatter = new Intl.NumberFormat("en-KE", {
   maximumFractionDigits: 2,
 });
 
-// Kenya statutory payroll constants (Tax Laws (Amendment) Act, 2024 & NSSF Act 2013 Year 4 — effective Feb 2026)
+// Kenya statutory payroll & tax constants
+// Tax Laws (Amendment) Act, 2024 & NSSF Act 2013 Year 4 (effective Feb 2026)
 const PERSONAL_RELIEF = 2400;
 const INSURANCE_RELIEF_RATE = 0.15;
 const INSURANCE_RELIEF_CAP = 5000;
@@ -23,6 +26,47 @@ const PENSION_DEDUCTION_CAP = 30000;
 const MORTGAGE_INTEREST_CAP = 30000;
 const PRMF_DEDUCTION_CAP = 15000;
 const DISABILITY_EXEMPTION_LIMIT = 150000;
+
+// Consultancy Withholding Tax (WHT) constants
+const RESIDENT_WHT_RATE = 0.05;
+const NON_RESIDENT_WHT_RATE = 0.2;
+const RESIDENT_WHT_THRESHOLD = 24000;
+const VAT_RATE = 0.16;
+
+const ENGAGEMENT_MODES: Array<{
+  id: EngagementType;
+  label: string;
+  shortNote: string;
+}> = [
+  {
+    id: "permanent",
+    label: "Permanent",
+    shortNote: "Standard monthly employment payroll with progressive PAYE bands (10%–35%), personal relief, NSSF, SHIF, and Housing Levy.",
+  },
+  {
+    id: "contract",
+    label: "Contract",
+    shortNote: "Fixed-term employment contract on payroll (same statutory PAYE, NSSF, SHIF, and Housing Levy as permanent staff). For invoiced independent services, use Consultancy.",
+  },
+  {
+    id: "part-time",
+    label: "Part-Time",
+    shortNote: "Choose whether this is your primary employment (progressive bands + KSh 2,400 relief) or a secondary job (flat 30% or 35% marginal rate with no duplicate personal relief).",
+  },
+  {
+    id: "consultancy",
+    label: "Consultancy",
+    shortNote: "Independent professional/consultancy invoices taxed via Withholding Tax: 5% for residents (if ≥ KSh 24,000/month, non-final advance tax) or 20% for non-residents (final tax).",
+  },
+];
+
+const SALARY_PRESETS = [
+  { label: "50k", value: 50000 },
+  { label: "100k", value: 100000 },
+  { label: "150k", value: 150000 },
+  { label: "300k", value: 300000 },
+  { label: "500k", value: 500000 },
+];
 
 const PAYE_BANDS = [
   { limit: 24000, rate: 0.1 },
@@ -40,6 +84,9 @@ function sanitizeAmount(value: number) {
 }
 
 export default function PayeCalculator() {
+  const [engagementType, setEngagementType] = useState<EngagementType>("permanent");
+
+  // Shared / payroll inputs
   const [grossPay, setGrossPay] = useState(150000);
   const [taxableBenefits, setTaxableBenefits] = useState(0);
   const [voluntaryPensionContribution, setVoluntaryPensionContribution] = useState(0);
@@ -52,7 +99,19 @@ export default function PayeCalculator() {
   const [includeHousingLevy, setIncludeHousingLevy] = useState(true);
   const [hasDisabilityExemption, setHasDisabilityExemption] = useState(false);
 
-  const result = useMemo(() => {
+  // Part-time / secondary employment options
+  const [isSecondaryEmployment, setIsSecondaryEmployment] = useState(true);
+  const [secondaryTaxRate, setSecondaryTaxRate] = useState<0.3 | 0.35>(0.3);
+
+  // Consultancy / WHT options
+  const [isResidentConsultant, setIsResidentConsultant] = useState(true);
+  const [isVatRegistered, setIsVatRegistered] = useState(false);
+  const [businessExpenses, setBusinessExpenses] = useState(0);
+  const [includeConsultantShif, setIncludeConsultantShif] = useState(false);
+
+  const activeMode = ENGAGEMENT_MODES.find((mode) => mode.id === engagementType) ?? ENGAGEMENT_MODES[0];
+
+  const payrollResult = useMemo(() => {
     const safeGrossPay = sanitizeAmount(grossPay);
     const safeBenefits = sanitizeAmount(taxableBenefits);
     const safeVoluntaryPension = sanitizeAmount(voluntaryPensionContribution);
@@ -60,6 +119,8 @@ export default function PayeCalculator() {
     const safePrmf = sanitizeAmount(prmfContribution);
     const safeInsurancePremium = sanitizeAmount(insurancePremium);
     const safeOtherDeductions = sanitizeAmount(otherDeductions);
+
+    const isSecondary = engagementType === "part-time" && isSecondaryEmployment;
 
     const nssf = includeNssf
       ? calculateNssf(safeGrossPay)
@@ -77,24 +138,32 @@ export default function PayeCalculator() {
 
     const grossTaxableIncome = safeGrossPay + safeBenefits;
     const taxablePayBeforeDisability = Math.max(0, grossTaxableIncome - totalAllowableDeductions);
-    const disabilityExemption = hasDisabilityExemption
-      ? Math.min(taxablePayBeforeDisability, DISABILITY_EXEMPTION_LIMIT)
-      : 0;
+    const disabilityExemption =
+      !isSecondary && hasDisabilityExemption
+        ? Math.min(taxablePayBeforeDisability, DISABILITY_EXEMPTION_LIMIT)
+        : 0;
     const taxablePay = Math.max(0, taxablePayBeforeDisability - disabilityExemption);
 
-    const grossTax = calculatePayeBeforeRelief(taxablePay);
-    const personalRelief = grossTaxableIncome > 0 ? PERSONAL_RELIEF : 0;
-    const insuranceRelief = Math.min(safeInsurancePremium * INSURANCE_RELIEF_RATE, INSURANCE_RELIEF_CAP);
+    const grossTax = isSecondary ? taxablePay * secondaryTaxRate : calculatePayeBeforeRelief(taxablePay);
+    const personalRelief = !isSecondary && grossTaxableIncome > 0 ? PERSONAL_RELIEF : 0;
+    const insuranceRelief = !isSecondary
+      ? Math.min(safeInsurancePremium * INSURANCE_RELIEF_RATE, INSURANCE_RELIEF_CAP)
+      : 0;
     const totalRelief = personalRelief + insuranceRelief;
     const paye = Math.max(0, grossTax - totalRelief);
 
-    // Cash deductions taken directly from gross pay on the payslip
     const payrollDeductionsBeforePaye =
       nssf.employeeTotal + shif + housingLevy + safeVoluntaryPension + safePrmf + safeOtherDeductions;
     const totalDeductions = payrollDeductionsBeforePaye + paye;
     const netPay = safeGrossPay - totalDeductions;
 
+    const effectiveTaxRate = safeGrossPay > 0 ? (paye / safeGrossPay) * 100 : 0;
+    const netShare = safeGrossPay > 0 ? Math.max(0, Math.min(100, (netPay / safeGrossPay) * 100)) : 0;
+    const payeShare = safeGrossPay > 0 ? Math.max(0, Math.min(100 - netShare, (paye / safeGrossPay) * 100)) : 0;
+    const otherShare = Math.max(0, 100 - netShare - payeShare);
+
     return {
+      isSecondary,
       pensionablePay: safeGrossPay,
       nssf,
       shif,
@@ -114,114 +183,508 @@ export default function PayeCalculator() {
       payrollDeductionsBeforePaye,
       totalDeductions,
       netPay,
+      effectiveTaxRate,
+      netShare,
+      payeShare,
+      otherShare,
     };
   }, [
+    engagementType,
     grossPay,
     hasDisabilityExemption,
     includeHousingLevy,
     includeNssf,
     includeShif,
     insurancePremium,
+    isSecondaryEmployment,
     mortgageInterest,
     otherDeductions,
     prmfContribution,
+    secondaryTaxRate,
     taxableBenefits,
     voluntaryPensionContribution,
   ]);
 
+  const consultancyResult = useMemo(() => {
+    const safeFee = sanitizeAmount(grossPay);
+    const safeExpenses = sanitizeAmount(businessExpenses);
+
+    const whtRate = isResidentConsultant ? RESIDENT_WHT_RATE : NON_RESIDENT_WHT_RATE;
+    const whtApplies = isResidentConsultant ? safeFee >= RESIDENT_WHT_THRESHOLD : safeFee > 0;
+    const withholdingTax = whtApplies ? safeFee * whtRate : 0;
+    const vatAmount = isVatRegistered ? safeFee * VAT_RATE : 0;
+    const totalInvoice = safeFee + vatAmount;
+
+    // Cash received from client (excl. VAT that must be remitted to KRA)
+    const netFeeAfterWht = safeFee - withholdingTax;
+    const clientBankTransfer = totalInvoice - withholdingTax;
+
+    // Self-employed SHIF (optional 2.75%, min KSh 300)
+    const selfShif = includeConsultantShif && safeFee > 0 ? Math.max(SHIF_MINIMUM, safeFee * SHIF_RATE) : 0;
+
+    // Estimated true monthly individual income tax (for resident consultants filing annual returns)
+    const estimatedTaxableProfit = Math.max(0, safeFee - safeExpenses - selfShif);
+    const estimatedAnnualizedMonthlyTax = isResidentConsultant
+      ? Math.max(0, calculatePayeBeforeRelief(estimatedTaxableProfit) - (safeFee > 0 ? PERSONAL_RELIEF : 0))
+      : withholdingTax;
+    const taxBalanceToSetAside = isResidentConsultant
+      ? Math.max(0, estimatedAnnualizedMonthlyTax - withholdingTax)
+      : 0;
+    const whtCreditSurplus = isResidentConsultant
+      ? Math.max(0, withholdingTax - estimatedAnnualizedMonthlyTax)
+      : 0;
+
+    const netAfterProvision = isResidentConsultant
+      ? safeFee - safeExpenses - selfShif - Math.max(withholdingTax, estimatedAnnualizedMonthlyTax)
+      : netFeeAfterWht - safeExpenses;
+
+    const netShare = safeFee > 0 ? Math.max(0, Math.min(100, (netFeeAfterWht / safeFee) * 100)) : 0;
+    const whtShare = safeFee > 0 ? Math.max(0, Math.min(100 - netShare, (withholdingTax / safeFee) * 100)) : 0;
+
+    return {
+      safeFee,
+      safeExpenses,
+      whtRate,
+      whtApplies,
+      withholdingTax,
+      vatAmount,
+      totalInvoice,
+      netFeeAfterWht,
+      clientBankTransfer,
+      selfShif,
+      estimatedTaxableProfit,
+      estimatedAnnualizedMonthlyTax,
+      taxBalanceToSetAside,
+      whtCreditSurplus,
+      netAfterProvision,
+      netShare,
+      whtShare,
+    };
+  }, [businessExpenses, grossPay, includeConsultantShif, isResidentConsultant, isVatRegistered]);
+
   return (
     <section className="px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto grid max-w-7xl gap-4 lg:grid-cols-[0.85fr_1.15fr]">
+      <div className="mx-auto max-w-7xl space-y-5">
         <div className="panel p-4 sm:p-5">
-          <h2 className="text-base font-semibold text-slate-950">Monthly pay details</h2>
-          <div className="mt-4 space-y-3">
-            <NumberField label="Gross monthly pay" value={grossPay} onChange={setGrossPay} />
-            <NumberField label="Taxable non-cash benefits" value={taxableBenefits} onChange={setTaxableBenefits} />
-            <NumberField
-              label="Voluntary pension contribution (total pension cap KSh 30,000)"
-              value={voluntaryPensionContribution}
-              onChange={setVoluntaryPensionContribution}
-            />
-            <NumberField
-              label="Mortgage interest deduction (max KSh 30,000)"
-              value={mortgageInterest}
-              onChange={setMortgageInterest}
-            />
-            <NumberField
-              label="Post-Retirement Medical Fund — PRMF (max KSh 15,000)"
-              value={prmfContribution}
-              onChange={setPrmfContribution}
-            />
-            <NumberField
-              label="Qualifying insurance premium (15% relief, max KSh 5,000)"
-              value={insurancePremium}
-              onChange={setInsurancePremium}
-            />
-            <NumberField
-              label="Other post-tax payroll deductions (SACCO, loans)"
-              value={otherDeductions}
-              onChange={setOtherDeductions}
-            />
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-cyan-700">
+                Employment / Engagement Type
+              </p>
+              <p className="mt-1 text-sm text-slate-600">{activeMode.shortNote}</p>
+            </div>
 
-            <div className="grid gap-2 pt-1 sm:grid-cols-2">
-              <Toggle label="NSSF Year 4 (Tier I & II)" checked={includeNssf} onChange={setIncludeNssf} />
-              <Toggle label="SHIF (2.75%, min KSh 300)" checked={includeShif} onChange={setIncludeShif} />
-              <Toggle label="Housing Levy (1.5%)" checked={includeHousingLevy} onChange={setIncludeHousingLevy} />
-              <Toggle
-                label="Disability tax exemption (first KSh 150,000)"
-                checked={hasDisabilityExemption}
-                onChange={setHasDisabilityExemption}
-              />
+            <div
+              role="tablist"
+              aria-label="Select employment or engagement type"
+              className="grid shrink-0 grid-cols-2 gap-1.5 rounded-xl border border-slate-200/90 bg-slate-50 p-1 sm:inline-flex"
+            >
+              {ENGAGEMENT_MODES.map((mode) => {
+                const active = engagementType === mode.id;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setEngagementType(mode.id)}
+                    className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                      active
+                        ? "bg-slate-950 text-white shadow-xs"
+                        : "text-slate-600 hover:bg-white hover:text-slate-950"
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
 
-        <div className="space-y-4">
-          <div className="panel p-4 sm:p-5">
-            <h2 className="text-base font-semibold text-slate-950">Estimated monthly result</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <Metric label="Net pay" value={currencyFormatter.format(result.netPay)} emphasis />
-              <Metric label="PAYE payable" value={currencyFormatter.format(result.paye)} />
-              <Metric label="Taxable pay" value={currencyFormatter.format(result.taxablePay)} />
-              <Metric label="Tax before relief" value={currencyFormatter.format(result.grossTax)} />
+        {engagementType === "consultancy" ? (
+          <div className="grid gap-6 lg:grid-cols-[0.88fr_1.12fr]">
+            <div className="panel p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-bold tracking-tight text-slate-950">Consultancy invoice details</h2>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick fee presets">
+                  {SALARY_PRESETS.map((preset) => (
+                    <button
+                      key={preset.value}
+                      type="button"
+                      onClick={() => setGrossPay(preset.value)}
+                      className={`rounded-lg px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
+                        grossPay === preset.value
+                          ? "bg-slate-950 text-white"
+                          : "border border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white hover:text-slate-950"
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-5 space-y-3.5">
+                <NumberField label="Gross monthly consultancy fee (excl. VAT)" value={grossPay} onChange={setGrossPay} />
+                <NumberField
+                  label="Allowable monthly business expenses (for tax provision estimate)"
+                  value={businessExpenses}
+                  onChange={setBusinessExpenses}
+                />
+
+                <div className="grid gap-2.5 pt-2 sm:grid-cols-2">
+                  <Toggle
+                    label={isResidentConsultant ? "Kenya resident (5% WHT)" : "Non-resident (20% WHT)"}
+                    checked={isResidentConsultant}
+                    onChange={setIsResidentConsultant}
+                  />
+                  <Toggle label="VAT registered (add 16% VAT)" checked={isVatRegistered} onChange={setIsVatRegistered} />
+                  {isResidentConsultant && (
+                    <Toggle
+                      label="Include self-paid SHIF (2.75%)"
+                      checked={includeConsultantShif}
+                      onChange={setIncludeConsultantShif}
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-5">
+              <div className="panel p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-base font-bold tracking-tight text-slate-950">Consultancy payout &amp; tax</h2>
+                  <span className="rounded-full border border-cyan-200/80 bg-cyan-50 px-3 py-1 font-mono text-xs font-semibold text-cyan-900 tabular-nums">
+                    WHT: {(consultancyResult.whtRate * 100).toFixed(0)}%{" "}
+                    {isResidentConsultant ? "(advance)" : "(final)"}
+                  </span>
+                </div>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <Metric
+                    label={isVatRegistered ? "Net fee after WHT (excl. VAT)" : "Net payout from client"}
+                    value={currencyFormatter.format(consultancyResult.netFeeAfterWht)}
+                    emphasis
+                  />
+                  <Metric
+                    label={`Withholding tax (${(consultancyResult.whtRate * 100).toFixed(0)}%)`}
+                    value={currencyFormatter.format(consultancyResult.withholdingTax)}
+                  />
+                  {isResidentConsultant ? (
+                    <>
+                      <Metric
+                        label="Est. monthly income tax"
+                        value={currencyFormatter.format(consultancyResult.estimatedAnnualizedMonthlyTax)}
+                      />
+                      <Metric
+                        label={
+                          consultancyResult.whtCreditSurplus > 0
+                            ? "Est. WHT credit surplus"
+                            : "Extra tax to set aside"
+                        }
+                        value={currencyFormatter.format(
+                          consultancyResult.whtCreditSurplus > 0
+                            ? consultancyResult.whtCreditSurplus
+                            : consultancyResult.taxBalanceToSetAside,
+                        )}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <Metric
+                        label="Total invoice amount"
+                        value={currencyFormatter.format(consultancyResult.totalInvoice)}
+                      />
+                      <Metric
+                        label="Client bank transfer"
+                        value={currencyFormatter.format(consultancyResult.clientBankTransfer)}
+                      />
+                    </>
+                  )}
+                </div>
+
+                {consultancyResult.safeFee > 0 && (
+                  <div className="mt-5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                      <span>Client payout split (excl. VAT)</span>
+                      <span className="font-mono text-slate-500 tabular-nums">
+                        {consultancyResult.netShare.toFixed(1)}% paid to you
+                      </span>
+                    </div>
+                    <div
+                      className="mt-2.5 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
+                      role="img"
+                      aria-label={`Net payout ${consultancyResult.netShare.toFixed(1)}%, withholding tax ${consultancyResult.whtShare.toFixed(1)}%`}
+                    >
+                      <div
+                        className="bg-slate-950 transition-all duration-300"
+                        style={{ width: `${consultancyResult.netShare}%` }}
+                      />
+                      <div
+                        className="bg-cyan-600 transition-all duration-300"
+                        style={{ width: `${consultancyResult.whtShare}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="panel p-5 sm:p-6">
+                <h2 className="text-base font-bold tracking-tight text-slate-950">Consultancy breakdown</h2>
+                <div className="mt-3 divide-y divide-slate-200/80">
+                  <Row label="Gross consultancy fee" value={consultancyResult.safeFee} />
+                  {isVatRegistered && <Row label="VAT charged on invoice (16%)" value={consultancyResult.vatAmount} />}
+                  {isVatRegistered && <Row label="Total invoice billed to client" value={consultancyResult.totalInvoice} />}
+                  <Row
+                    label={
+                      isResidentConsultant
+                        ? "Resident Withholding Tax (5%, if ≥ KSh 24,000)"
+                        : "Non-resident Withholding Tax (20% final)"
+                    }
+                    value={consultancyResult.withholdingTax}
+                  />
+                  <Row label="Client bank transfer (invoice − WHT)" value={consultancyResult.clientBankTransfer} />
+                  {consultancyResult.safeExpenses > 0 && (
+                    <Row label="Allowable business expenses" value={consultancyResult.safeExpenses} />
+                  )}
+                  {consultancyResult.selfShif > 0 && (
+                    <Row label="Self-paid SHIF (2.75%, min KSh 300)" value={consultancyResult.selfShif} />
+                  )}
+                  {isResidentConsultant && (
+                    <>
+                      <Row label="Estimated taxable profit" value={consultancyResult.estimatedTaxableProfit} />
+                      <Row
+                        label="Estimated net after expenses & full tax provision"
+                        value={consultancyResult.netAfterProvision}
+                      />
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-amber-200/90 bg-amber-50/80 p-4 text-sm leading-6 text-amber-950">
+                For resident consultants, 5% Withholding Tax applies when aggregate monthly fees reach KSh 24,000 and
+                is an <strong>advance (non-final) tax</strong>—claim your KRA withholding certificates when filing
+                annual income tax returns. For non-residents, 20% WHT is generally final unless modified by a Double
+                Taxation Agreement.
+              </div>
             </div>
           </div>
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-[0.88fr_1.12fr]">
+            <div className="panel p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-bold tracking-tight text-slate-950">
+                  {engagementType === "contract"
+                    ? "Monthly contract pay details"
+                    : engagementType === "part-time"
+                      ? "Monthly part-time pay details"
+                      : "Monthly pay details"}
+                </h2>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick gross salary presets">
+                  {SALARY_PRESETS.map((preset) => (
+                    <button
+                      key={preset.value}
+                      type="button"
+                      onClick={() => setGrossPay(preset.value)}
+                      className={`rounded-lg px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
+                        grossPay === preset.value
+                          ? "bg-slate-950 text-white"
+                          : "border border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white hover:text-slate-950"
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-          <div className="panel p-4 sm:p-5">
-            <h2 className="text-base font-semibold text-slate-950">Breakdown</h2>
-            <div className="mt-3 divide-y divide-slate-200">
-              <Row label="NSSF Tier I employee (6% up to KSh 9,000)" value={result.nssf.tierOne} />
-              <Row label="NSSF Tier II employee (6% of KSh 9,001 – 108,000)" value={result.nssf.tierTwo} />
-              <Row label="Total employee NSSF" value={result.nssf.employeeTotal} />
-              <Row label="SHIF deduction (2.75%, min KSh 300)" value={result.shif} />
-              <Row label="Affordable Housing Levy (1.5%)" value={result.housingLevy} />
-              <Row label="Allowable pension deduction (max KSh 30,000)" value={result.pensionDeduction} />
-              {result.mortgageDeduction > 0 && (
-                <Row label="Allowable mortgage interest deduction (max KSh 30,000)" value={result.mortgageDeduction} />
+              {engagementType === "part-time" && (
+                <div className="mt-4 space-y-3 rounded-xl border border-cyan-200/80 bg-cyan-50/50 p-3.5">
+                  <Toggle
+                    label="Secondary employer (already claim relief at main job)"
+                    checked={isSecondaryEmployment}
+                    onChange={setIsSecondaryEmployment}
+                  />
+                  {isSecondaryEmployment && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <span className="text-xs font-semibold text-slate-700">Secondary PAYE rate</span>
+                      <div className="inline-flex gap-1 rounded-lg border border-slate-200 bg-white p-0.5">
+                        {([0.3, 0.35] as const).map((rate) => (
+                          <button
+                            key={rate}
+                            type="button"
+                            onClick={() => setSecondaryTaxRate(rate)}
+                            className={`rounded-md px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
+                              secondaryTaxRate === rate
+                                ? "bg-slate-950 text-white"
+                                : "text-slate-600 hover:text-slate-950"
+                            }`}
+                          >
+                            {Math.round(rate * 100)}%
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
               )}
-              {result.prmfDeduction > 0 && (
-                <Row label="Allowable PRMF deduction (max KSh 15,000)" value={result.prmfDeduction} />
-              )}
-              {result.disabilityExemption > 0 && (
-                <Row label="Disability tax exemption (first KSh 150,000)" value={result.disabilityExemption} />
-              )}
-              <Row label="Total allowable pre-tax deductions" value={result.totalAllowableDeductions} />
-              <Row label="Personal relief" value={result.personalRelief} />
-              <Row label="Insurance relief (15%, max KSh 5,000)" value={result.insuranceRelief} />
-              <Row label="Total tax relief" value={result.totalRelief} />
-              <Row label="Total payroll deductions (incl. PAYE)" value={result.totalDeductions} />
-              <Row label="Employer NSSF match (6%)" value={result.nssf.employerTotal} />
-              <Row label="Employer Housing Levy match (1.5%)" value={result.employerHousingLevy} />
+
+              <div className="mt-5 space-y-3.5">
+                <NumberField
+                  label={engagementType === "part-time" ? "Gross monthly part-time pay" : "Gross monthly pay"}
+                  value={grossPay}
+                  onChange={setGrossPay}
+                />
+                <NumberField label="Taxable non-cash benefits" value={taxableBenefits} onChange={setTaxableBenefits} />
+                <NumberField
+                  label="Voluntary pension contribution (total pension cap KSh 30,000)"
+                  value={voluntaryPensionContribution}
+                  onChange={setVoluntaryPensionContribution}
+                />
+                <NumberField
+                  label="Mortgage interest deduction (max KSh 30,000)"
+                  value={mortgageInterest}
+                  onChange={setMortgageInterest}
+                />
+                <NumberField
+                  label="Post-Retirement Medical Fund — PRMF (max KSh 15,000)"
+                  value={prmfContribution}
+                  onChange={setPrmfContribution}
+                />
+                {!payrollResult.isSecondary && (
+                  <NumberField
+                    label="Qualifying insurance premium (15% relief, max KSh 5,000)"
+                    value={insurancePremium}
+                    onChange={setInsurancePremium}
+                  />
+                )}
+                <NumberField
+                  label="Other post-tax payroll deductions (SACCO, loans)"
+                  value={otherDeductions}
+                  onChange={setOtherDeductions}
+                />
+
+                <div className="grid gap-2.5 pt-2 sm:grid-cols-2">
+                  <Toggle label="NSSF Year 4 (Tier I & II)" checked={includeNssf} onChange={setIncludeNssf} />
+                  <Toggle label="SHIF (2.75%, min KSh 300)" checked={includeShif} onChange={setIncludeShif} />
+                  <Toggle label="Housing Levy (1.5%)" checked={includeHousingLevy} onChange={setIncludeHousingLevy} />
+                  {!payrollResult.isSecondary && (
+                    <Toggle
+                      label="Disability exemption (KSh 150k)"
+                      checked={hasDisabilityExemption}
+                      onChange={setHasDisabilityExemption}
+                    />
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-5">
+              <div className="panel p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-base font-bold tracking-tight text-slate-950">Estimated monthly result</h2>
+                  <span className="rounded-full border border-cyan-200/80 bg-cyan-50 px-3 py-1 font-mono text-xs font-semibold text-cyan-900 tabular-nums">
+                    {payrollResult.isSecondary
+                      ? `Secondary rate: ${Math.round(secondaryTaxRate * 100)}%`
+                      : `Effective PAYE: ${payrollResult.effectiveTaxRate.toFixed(1)}%`}
+                  </span>
+                </div>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <Metric label="Net take-home pay" value={currencyFormatter.format(payrollResult.netPay)} emphasis />
+                  <Metric label="PAYE payable" value={currencyFormatter.format(payrollResult.paye)} />
+                  <Metric label="Taxable pay" value={currencyFormatter.format(payrollResult.taxablePay)} />
+                  <Metric label="Tax before relief" value={currencyFormatter.format(payrollResult.grossTax)} />
+                </div>
+
+                {payrollResult.pensionablePay > 0 && (
+                  <div className="mt-5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                      <span>Gross salary split</span>
+                      <span className="font-mono text-slate-500 tabular-nums">
+                        {payrollResult.netShare.toFixed(1)}% take-home
+                      </span>
+                    </div>
+                    <div
+                      className="mt-2.5 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
+                      role="img"
+                      aria-label={`Net pay ${payrollResult.netShare.toFixed(1)}%, PAYE ${payrollResult.payeShare.toFixed(1)}%, other deductions ${payrollResult.otherShare.toFixed(1)}%`}
+                    >
+                      <div
+                        className="bg-slate-950 transition-all duration-300"
+                        style={{ width: `${payrollResult.netShare}%` }}
+                      />
+                      <div
+                        className="bg-cyan-600 transition-all duration-300"
+                        style={{ width: `${payrollResult.payeShare}%` }}
+                      />
+                      <div
+                        className="bg-amber-500 transition-all duration-300"
+                        style={{ width: `${payrollResult.otherShare}%` }}
+                      />
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap gap-4 text-xs text-slate-600">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-full bg-slate-950" aria-hidden />
+                        Net pay ({payrollResult.netShare.toFixed(1)}%)
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-full bg-cyan-600" aria-hidden />
+                        PAYE ({payrollResult.payeShare.toFixed(1)}%)
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-full bg-amber-500" aria-hidden />
+                        Statutory &amp; other ({payrollResult.otherShare.toFixed(1)}%)
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="panel p-5 sm:p-6">
+                <h2 className="text-base font-bold tracking-tight text-slate-950">Detailed breakdown</h2>
+                <div className="mt-3 divide-y divide-slate-200/80">
+                  <Row label="NSSF Tier I employee (6% up to KSh 9,000)" value={payrollResult.nssf.tierOne} />
+                  <Row label="NSSF Tier II employee (6% of KSh 9,001 – 108,000)" value={payrollResult.nssf.tierTwo} />
+                  <Row label="Total employee NSSF" value={payrollResult.nssf.employeeTotal} />
+                  <Row label="SHIF deduction (2.75%, min KSh 300)" value={payrollResult.shif} />
+                  <Row label="Affordable Housing Levy (1.5%)" value={payrollResult.housingLevy} />
+                  <Row label="Allowable pension deduction (max KSh 30,000)" value={payrollResult.pensionDeduction} />
+                  {payrollResult.mortgageDeduction > 0 && (
+                    <Row
+                      label="Allowable mortgage interest deduction (max KSh 30,000)"
+                      value={payrollResult.mortgageDeduction}
+                    />
+                  )}
+                  {payrollResult.prmfDeduction > 0 && (
+                    <Row label="Allowable PRMF deduction (max KSh 15,000)" value={payrollResult.prmfDeduction} />
+                  )}
+                  {payrollResult.disabilityExemption > 0 && (
+                    <Row
+                      label="Disability tax exemption (first KSh 150,000)"
+                      value={payrollResult.disabilityExemption}
+                    />
+                  )}
+                  <Row label="Total allowable pre-tax deductions" value={payrollResult.totalAllowableDeductions} />
+                  <Row label="Personal relief" value={payrollResult.personalRelief} />
+                  <Row label="Insurance relief (15%, max KSh 5,000)" value={payrollResult.insuranceRelief} />
+                  <Row label="Total tax relief" value={payrollResult.totalRelief} />
+                  <Row label="Total payroll deductions (incl. PAYE)" value={payrollResult.totalDeductions} />
+                  <Row label="Employer NSSF match (6%)" value={payrollResult.nssf.employerTotal} />
+                  <Row label="Employer Housing Levy match (1.5%)" value={payrollResult.employerHousingLevy} />
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-amber-200/90 bg-amber-50/80 p-4 text-sm leading-6 text-amber-950">
+                {payrollResult.isSecondary
+                  ? "Secondary employment income is taxed without duplicate personal relief (typically at 30% or 35% depending on your total income bracket). Combine all P9 forms when filing your annual KRA iTax return."
+                  : "Calculated using Kenya KRA PAYE bands, the Tax Laws (Amendment) Act, 2024 (SHIF, Housing Levy, PRMF, and updated KSh 30,000 pension & mortgage caps as allowable pre-tax deductions), and NSSF Act 2013 Year 4 limits (effective February 2026: Tier I up to KSh 9,000; Tier II up to KSh 108,000). Confirm payroll treatment with KRA, NSSF, or a qualified payroll professional before filing."}
+              </div>
             </div>
           </div>
-
-          <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-            Calculated using Kenya KRA PAYE bands, the Tax Laws (Amendment) Act, 2024 (SHIF, Housing Levy, PRMF, and
-            updated KSh 30,000 pension &amp; mortgage caps as allowable pre-tax deductions), and NSSF Act 2013 Year 4
-            limits (effective February 2026: Tier I up to KSh 9,000; Tier II up to KSh 108,000). Confirm payroll
-            treatment with KRA, NSSF, or a qualified payroll professional before filing.
-          </div>
-        </div>
+        )}
       </div>
     </section>
   );
@@ -266,15 +729,17 @@ function calculatePayeBeforeRelief(taxablePay: number) {
 function NumberField({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
   return (
     <label className="block">
-      <span className="text-xs font-medium text-slate-700">{label}</span>
-      <div className="mt-1.5 flex rounded-md border border-slate-300 bg-white focus-within:border-slate-950">
-        <span className="flex items-center border-r border-slate-200 px-3 text-sm text-slate-500">KSh</span>
+      <span className="text-xs font-semibold text-slate-700">{label}</span>
+      <div className="mt-1.5 flex overflow-hidden rounded-xl border border-slate-300 bg-slate-50/40 transition-colors focus-within:border-cyan-700 focus-within:bg-white focus-within:ring-2 focus-within:ring-cyan-600/20">
+        <span className="flex items-center border-r border-slate-200 bg-slate-50 px-3 font-mono text-xs font-semibold text-slate-500">
+          KSh
+        </span>
         <input
           type="number"
           min={0}
           value={value}
           onChange={(event) => onChange(sanitizeAmount(Number(event.target.value)))}
-          className="min-w-0 flex-1 rounded-md px-3 py-1.5 text-sm text-slate-950 outline-none"
+          className="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-sm text-slate-950 tabular-nums focus:ring-0 focus:ring-offset-0"
         />
       </div>
     </label>
@@ -283,36 +748,56 @@ function NumberField({ label, value, onChange }: { label: string; value: number;
 
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (value: boolean) => void }) {
   return (
-    <label className="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700">
-      {label}
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-        className="h-4 w-4 accent-slate-950"
-      />
-    </label>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
+        checked
+          ? "border-cyan-200 bg-cyan-50/60 text-slate-900"
+          : "border-slate-200 bg-slate-50/70 text-slate-600 hover:border-slate-300"
+      }`}
+    >
+      <span>{label}</span>
+      <span
+        aria-hidden
+        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+          checked ? "bg-slate-950" : "bg-slate-300"
+        }`}
+      >
+        <span
+          className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform ${
+            checked ? "translate-x-4.5" : "translate-x-1"
+          }`}
+        />
+      </span>
+    </button>
   );
 }
 
 function Metric({ label, value, emphasis = false }: { label: string; value: string; emphasis?: boolean }) {
   return (
     <div
-      className={`rounded-lg border p-4 ${
-        emphasis ? "border-slate-950 bg-slate-950 text-white" : "border-slate-200 bg-slate-50 text-slate-950"
+      className={`rounded-xl border p-4 ${
+        emphasis
+          ? "border-slate-900 bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950 text-white shadow-sm"
+          : "border-slate-200/80 bg-slate-50/80 text-slate-950"
       }`}
     >
-      <p className={`text-sm ${emphasis ? "text-slate-300" : "text-slate-500"}`}>{label}</p>
-      <p className="mt-1 text-xl font-semibold">{value}</p>
+      <p className={`text-xs font-medium uppercase tracking-wider ${emphasis ? "text-cyan-200/90" : "text-slate-500"}`}>
+        {label}
+      </p>
+      <p className="mt-1.5 font-mono text-xl font-bold tracking-tight tabular-nums">{value}</p>
     </div>
   );
 }
 
 function Row({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2 text-sm">
+    <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
       <span className="text-slate-600">{label}</span>
-      <span className="font-semibold text-slate-950">{currencyFormatter.format(value)}</span>
+      <span className="font-mono font-semibold text-slate-950 tabular-nums">{currencyFormatter.format(value)}</span>
     </div>
   );
 }

@@ -134,26 +134,34 @@ export default function Navigation({ profile }: { profile: ProfileContent }) {
   }, [menuId, closeMenu]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-[100] isolate border-b border-slate-200 bg-white md:bg-white/95 md:backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:gap-4 lg:px-8">
+    <header className="fixed inset-x-0 top-0 z-[100] isolate border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:gap-6 lg:px-8">
         <Link
           href="/#home"
           onClick={closeMenu}
-          className="min-w-0 flex-1 truncate py-2 text-base font-semibold tracking-normal text-slate-950"
+          className="group inline-flex min-w-0 flex-1 items-center gap-2.5 truncate py-2 text-base font-bold tracking-tight text-slate-950"
         >
-          {profile.name}
+          <span
+            aria-hidden
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-950 font-mono text-xs font-bold text-cyan-300 transition-colors group-hover:bg-cyan-950"
+          >
+            TN
+          </span>
+          <span className="truncate">{profile.name}</span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/80 p-1 md:flex">
           {navItems.map((item) => {
-            const isActive = activePath === item.href;
+            const isActive = activePath === item.href || (item.href === "/utilities" && pathname.startsWith("/utilities"));
             return (
               <Link
                 key={item.name}
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`text-sm transition-colors hover:text-slate-950 ${
-                  isActive ? "font-semibold text-slate-950" : "font-medium text-slate-600"
+                className={`rounded-full px-4 py-1.5 text-sm transition-all ${
+                  isActive
+                    ? "bg-white font-semibold text-slate-950 shadow-xs ring-1 ring-slate-200/80"
+                    : "font-medium text-slate-600 hover:text-slate-950"
                 }`}
               >
                 {item.name}
@@ -162,7 +170,7 @@ export default function Navigation({ profile }: { profile: ProfileContent }) {
           })}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-1.5 md:flex">
           {socialLinks.map(({ icon: Icon, href, label }) => (
             <a
               key={label}
@@ -170,9 +178,9 @@ export default function Navigation({ profile }: { profile: ProfileContent }) {
               target={href.startsWith("http") ? "_blank" : undefined}
               rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
               aria-label={label}
-              className="rounded-md p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-950"
+              className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-950"
             >
-              <Icon size={18} />
+              <Icon size={18} aria-hidden />
             </a>
           ))}
         </div>

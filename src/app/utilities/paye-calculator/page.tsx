@@ -4,9 +4,9 @@ import PayeCalculator from "@/components/utilities/PayeCalculator";
 import UtilityShell from "@/components/utilities/UtilityShell";
 import { buildPageMetadata, buildWebApplicationJsonLd, serializeJsonLd } from "@/lib/seo";
 
-const pageTitle = "Kenya PAYE Calculator";
+const pageTitle = "Kenya PAYE & Consultancy Tax Calculator";
 const pageDescription =
-  "Estimate monthly Kenya PAYE, SHIF (2.75%), Affordable Housing Levy (1.5%), NSSF Tier I & II, reliefs, deductions, and net take-home pay.";
+  "Estimate Kenya monthly PAYE, SHIF (2.75%), Housing Levy (1.5%), NSSF Year 4, consultancy withholding tax (5% / 20%), contract pay, and part-time secondary employment tax.";
 const pagePath = "/utilities/paye-calculator";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -16,10 +16,11 @@ export const metadata: Metadata = buildPageMetadata({
   useRouteOgImage: true,
   keywords: [
     "Kenya PAYE calculator",
-    "PAYE Kenya",
-    "SHIF calculator",
-    "housing levy calculator Kenya",
-    "NSSF Tier I Tier II Kenya",
+    "Kenya consultancy withholding tax calculator",
+    "Kenya contract PAYE calculator",
+    "Kenya secondary employee PAYE",
+    "SHIF calculator Kenya",
+    "NSSF Year 4 2026 Kenya",
     "net pay calculator Kenya",
   ],
 });
@@ -53,6 +54,11 @@ const faqs = [
     answer:
       "Resident employees receive KSh 2,400/month in personal relief deducted from gross PAYE tax, plus 15% insurance relief on qualifying life, education, or health policies (capped at KSh 5,000/month). Qualifying Persons with Disabilities holding a KRA/NCPWD exemption certificate are exempt from PAYE on the first KSh 150,000/month of taxable income.",
   },
+  {
+    question: "How is consultancy, contract, and part-time pay taxed in Kenya?",
+    answer:
+      "Fixed-term contract employees on payroll are taxed under regular PAYE (10%–35% bands, KSh 2,400 relief, NSSF, SHIF, Housing Levy). Independent consultants billing via invoice are subject to Withholding Tax: 5% for residents (when monthly fees reach KSh 24,000, creditable as advance tax) or 20% for non-residents (final tax). Part-time secondary employment is taxed without duplicate personal relief, typically at a flat 30% or 35% marginal rate.",
+  },
 ];
 
 export default function PayeCalculatorPage() {
@@ -70,9 +76,9 @@ export default function PayeCalculatorPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <UtilityShell
-        kicker="Payroll Utility"
-        title="Kenya PAYE calculator"
-        description="Estimate monthly PAYE and net pay using Kenya PAYE bands, personal relief, NSSF Tier I & II, SHIF, and Affordable Housing Levy assumptions."
+        kicker="Payroll & Tax Utility"
+        title="Kenya PAYE & consultancy tax calculator"
+        description="Estimate monthly net pay for permanent staff, fixed-term contracts, part-time/secondary jobs, and consultancy invoices under 2026 Kenya KRA rules."
         breadcrumbs={[
           { name: "Home", path: "/" },
           { name: "Utilities", path: "/utilities" },

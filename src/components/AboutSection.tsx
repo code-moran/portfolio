@@ -1,4 +1,4 @@
-import { Code, Database, Globe, Palette, Smartphone, Zap } from "lucide-react";
+import { CheckCircle2, Code, Database, Globe, Palette, Smartphone, Zap } from "lucide-react";
 import type { AboutContent, SkillGroup } from "@/types/portfolio";
 
 const iconMap: Record<SkillGroup["icon"], typeof Code> = {
@@ -17,15 +17,13 @@ export default function AboutSection({ about }: { about: AboutContent }) {
         <div className="max-w-3xl">
           <p className="section-kicker">{about.kicker}</p>
           <h2 className="section-title">{about.headline}</h2>
-          <p className="section-copy">
-            {about.body}
-          </p>
+          <p className="section-copy">{about.body}</p>
         </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="mt-12 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
           <div className="panel p-6 sm:p-8">
-            <h3 className="text-xl font-semibold text-slate-950">{about.workTitle}</h3>
-            <div className="mt-6 space-y-5 text-base leading-7 text-slate-600">
+            <h3 className="text-xl font-bold tracking-tight text-slate-950">{about.workTitle}</h3>
+            <div className="mt-5 space-y-4 text-base leading-7 text-slate-600">
               {about.workParagraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
@@ -33,18 +31,22 @@ export default function AboutSection({ about }: { about: AboutContent }) {
           </div>
 
           <div className="panel p-6 sm:p-8">
-            <h3 className="text-xl font-semibold text-slate-950">{about.servicesTitle}</h3>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <h3 className="text-xl font-bold tracking-tight text-slate-950">{about.servicesTitle}</h3>
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               {about.services.map((item) => (
-                <div key={item} className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
-                  {item}
-                </div>
+                <li
+                  key={item}
+                  className="flex items-start gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 px-4 py-3 text-sm font-medium text-slate-800 transition-colors hover:border-cyan-200 hover:bg-cyan-50/40"
+                >
+                  <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-cyan-700" aria-hidden />
+                  <span>{item}</span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
 
-        <div className="mt-16">
+        <div className="mt-20">
           <div className="max-w-3xl">
             <p className="section-kicker">{about.skillsKicker}</p>
             <h2 className="section-title">{about.skillsHeadline}</h2>
@@ -55,12 +57,12 @@ export default function AboutSection({ about }: { about: AboutContent }) {
               const Icon = iconMap[skillGroup.icon] ?? Code;
 
               return (
-                <div key={skillGroup.category} className="panel p-6">
+                <div key={skillGroup.category} className="panel-interactive p-6">
                   <div className="flex items-center gap-3">
-                    <div className="rounded-md border border-slate-200 bg-slate-50 p-2 text-cyan-700">
-                      <Icon size={20} />
+                    <div className="rounded-xl border border-cyan-200/80 bg-cyan-50/70 p-2.5 text-cyan-800">
+                      <Icon size={20} aria-hidden />
                     </div>
-                    <h3 className="text-base font-semibold text-slate-950">{skillGroup.category}</h3>
+                    <h3 className="text-base font-bold tracking-tight text-slate-950">{skillGroup.category}</h3>
                   </div>
 
                   <div className="mt-5 flex flex-wrap gap-2">
