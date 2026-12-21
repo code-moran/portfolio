@@ -43,7 +43,7 @@ export default async function UtilityShell({
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-grid-subtle [mask-image:radial-gradient(ellipse_at_top_right,black_25%,transparent_75%)]"
           />
-          <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
+          <div className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
             <nav aria-label="Breadcrumb">
               <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500">
                 {resolvedBreadcrumbs.map((crumb, index) => {
@@ -65,11 +65,11 @@ export default async function UtilityShell({
                 })}
               </ol>
             </nav>
-            <p className="section-kicker mt-5">{kicker}</p>
-            <h1 className="mt-2.5 max-w-4xl text-balance text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+            <p className="section-kicker mt-3">{kicker}</p>
+            <h1 className="mt-1.5 max-w-4xl text-balance text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
               {title}
             </h1>
-            <p className="mt-3 max-w-3xl text-pretty text-base leading-7 text-slate-600">{description}</p>
+            <p className="mt-2 max-w-3xl text-pretty text-sm leading-6 text-slate-600 sm:text-base">{description}</p>
           </div>
         </section>
         {children}

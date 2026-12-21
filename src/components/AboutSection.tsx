@@ -20,7 +20,7 @@ export default function AboutSection({ about }: { about: AboutContent }) {
           <p className="section-copy">{about.body}</p>
         </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+        <div className="mt-10 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
           <div className="panel p-6 sm:p-8">
             <h3 className="text-xl font-bold tracking-tight text-slate-950">{about.workTitle}</h3>
             <div className="mt-5 space-y-4 text-base leading-7 text-slate-600">
@@ -46,7 +46,7 @@ export default function AboutSection({ about }: { about: AboutContent }) {
           </div>
         </div>
 
-        <div className="mt-20">
+        <div className="mt-14 lg:mt-16">
           <div className="max-w-3xl">
             <p className="section-kicker">{about.skillsKicker}</p>
             <h2 className="section-title">{about.skillsHeadline}</h2>

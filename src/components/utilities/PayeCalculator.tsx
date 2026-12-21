@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 
 type EngagementType = "permanent" | "contract" | "part-time" | "consultancy";
@@ -98,6 +99,16 @@ export default function PayeCalculator() {
   const [includeShif, setIncludeShif] = useState(true);
   const [includeHousingLevy, setIncludeHousingLevy] = useState(true);
   const [hasDisabilityExemption, setHasDisabilityExemption] = useState(false);
+  const [showOptionalDeductions, setShowOptionalDeductions] = useState(false);
+
+  const activeOptionalCount = [
+    taxableBenefits,
+    voluntaryPensionContribution,
+    mortgageInterest,
+    prmfContribution,
+    insurancePremium,
+    otherDeductions,
+  ].filter((amount) => amount > 0).length;
 
   // Part-time / secondary employment options
   const [isSecondaryEmployment, setIsSecondaryEmployment] = useState(true);
@@ -263,9 +274,9 @@ export default function PayeCalculator() {
   }, [businessExpenses, grossPay, includeConsultantShif, isResidentConsultant, isVatRegistered]);
 
   return (
-    <section className="px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl space-y-5">
-        <div className="panel p-4 sm:p-5">
+    <section className="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-4">
+        <div className="panel p-3.5 sm:p-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-cyan-700">
@@ -303,7 +314,7 @@ export default function PayeCalculator() {
         </div>
 
         {engagementType === "consultancy" ? (
-          <div className="grid gap-6 lg:grid-cols-[0.88fr_1.12fr]">
+          <div className="grid items-start gap-5 lg:grid-cols-[0.88fr_1.12fr]">
             <div className="panel p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-bold tracking-tight text-slate-950">Consultancy invoice details</h2>
@@ -351,7 +362,7 @@ export default function PayeCalculator() {
               </div>
             </div>
 
-            <div className="space-y-5">
+            <div className="space-y-4 lg:sticky lg:top-20">
               <div className="panel p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-base font-bold tracking-tight text-slate-950">Consultancy payout &amp; tax</h2>
@@ -472,7 +483,7 @@ export default function PayeCalculator() {
             </div>
           </div>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-[0.88fr_1.12fr]">
+          <div className="grid items-start gap-5 lg:grid-cols-[0.88fr_1.12fr]">
             <div className="panel p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-bold tracking-tight text-slate-950">
@@ -531,42 +542,14 @@ export default function PayeCalculator() {
                 </div>
               )}
 
-              <div className="mt-5 space-y-3.5">
+              <div className="mt-4 space-y-4">
                 <NumberField
                   label={engagementType === "part-time" ? "Gross monthly part-time pay" : "Gross monthly pay"}
                   value={grossPay}
                   onChange={setGrossPay}
                 />
-                <NumberField label="Taxable non-cash benefits" value={taxableBenefits} onChange={setTaxableBenefits} />
-                <NumberField
-                  label="Voluntary pension contribution (total pension cap KSh 30,000)"
-                  value={voluntaryPensionContribution}
-                  onChange={setVoluntaryPensionContribution}
-                />
-                <NumberField
-                  label="Mortgage interest deduction (max KSh 30,000)"
-                  value={mortgageInterest}
-                  onChange={setMortgageInterest}
-                />
-                <NumberField
-                  label="Post-Retirement Medical Fund — PRMF (max KSh 15,000)"
-                  value={prmfContribution}
-                  onChange={setPrmfContribution}
-                />
-                {!payrollResult.isSecondary && (
-                  <NumberField
-                    label="Qualifying insurance premium (15% relief, max KSh 5,000)"
-                    value={insurancePremium}
-                    onChange={setInsurancePremium}
-                  />
-                )}
-                <NumberField
-                  label="Other post-tax payroll deductions (SACCO, loans)"
-                  value={otherDeductions}
-                  onChange={setOtherDeductions}
-                />
 
-                <div className="grid gap-2.5 pt-2 sm:grid-cols-2">
+                <div className="grid gap-2 sm:grid-cols-2">
                   <Toggle label="NSSF Year 4 (Tier I & II)" checked={includeNssf} onChange={setIncludeNssf} />
                   <Toggle label="SHIF (2.75%, min KSh 300)" checked={includeShif} onChange={setIncludeShif} />
                   <Toggle label="Housing Levy (1.5%)" checked={includeHousingLevy} onChange={setIncludeHousingLevy} />
@@ -578,10 +561,72 @@ export default function PayeCalculator() {
                     />
                   )}
                 </div>
+
+                <div className="rounded-xl border border-slate-200/90 bg-slate-50/50">
+                  <button
+                    type="button"
+                    aria-expanded={showOptionalDeductions}
+                    onClick={() => setShowOptionalDeductions((prev) => !prev)}
+                    className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left text-xs font-semibold text-slate-800 transition-colors hover:text-slate-950"
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <span>Optional reliefs, benefits &amp; deductions</span>
+                      {activeOptionalCount > 0 && (
+                        <span className="rounded-full bg-cyan-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-cyan-900">
+                          {activeOptionalCount} active
+                        </span>
+                      )}
+                    </span>
+                    <ChevronDown
+                      size={16}
+                      aria-hidden
+                      className={`shrink-0 text-slate-500 transition-transform duration-200 ${
+                        showOptionalDeductions ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {showOptionalDeductions && (
+                    <div className="space-y-3 border-t border-slate-200/80 p-3.5">
+                      <NumberField
+                        label="Taxable non-cash benefits"
+                        value={taxableBenefits}
+                        onChange={setTaxableBenefits}
+                      />
+                      <NumberField
+                        label="Voluntary pension contribution (total pension cap KSh 30,000)"
+                        value={voluntaryPensionContribution}
+                        onChange={setVoluntaryPensionContribution}
+                      />
+                      <NumberField
+                        label="Mortgage interest deduction (max KSh 30,000)"
+                        value={mortgageInterest}
+                        onChange={setMortgageInterest}
+                      />
+                      <NumberField
+                        label="Post-Retirement Medical Fund — PRMF (max KSh 15,000)"
+                        value={prmfContribution}
+                        onChange={setPrmfContribution}
+                      />
+                      {!payrollResult.isSecondary && (
+                        <NumberField
+                          label="Qualifying insurance premium (15% relief, max KSh 5,000)"
+                          value={insurancePremium}
+                          onChange={setInsurancePremium}
+                        />
+                      )}
+                      <NumberField
+                        label="Other post-tax payroll deductions (SACCO, loans)"
+                        value={otherDeductions}
+                        onChange={setOtherDeductions}
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
 
-            <div className="space-y-5">
+            <div className="space-y-4 lg:sticky lg:top-20">
               <div className="panel p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-base font-bold tracking-tight text-slate-950">Estimated monthly result</h2>
@@ -814,7 +859,7 @@ function Metric({ label, value, emphasis = false }: { label: string; value: stri
 
 function Row({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
+    <div className="flex items-center justify-between gap-4 py-2 text-sm">
       <span className="text-slate-600">{label}</span>
       <span className="font-mono font-semibold text-slate-950 tabular-nums">{currencyFormatter.format(value)}</span>
     </div>

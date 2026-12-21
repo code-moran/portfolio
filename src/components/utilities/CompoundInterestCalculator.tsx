@@ -60,8 +60,8 @@ export default function CompoundInterestCalculator() {
   }, [annualRate, compoundFrequency, monthlyContribution, principal, years]);
 
   return (
-    <section className="px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[0.88fr_1.12fr]">
+    <section className="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto grid max-w-7xl items-start gap-6 lg:grid-cols-[0.88fr_1.12fr]">
         <div className="panel p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-bold tracking-tight text-slate-950">Investment inputs</h2>

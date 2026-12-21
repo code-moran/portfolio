@@ -14,7 +14,7 @@ export default function HeroSection({ hero, profile }: { hero: HeroContent; prof
         className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-cyan-100/50 blur-3xl"
       />
 
-      <div className="relative mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16 lg:px-8 lg:py-20">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:px-8 lg:py-20">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-cyan-200/80 bg-cyan-50/70 px-3.5 py-1.5 text-xs font-semibold text-cyan-900">
             <span className="h-2 w-2 rounded-full bg-cyan-600" aria-hidden />
@@ -38,7 +38,7 @@ export default function HeroSection({ hero, profile }: { hero: HeroContent; prof
             </a>
           </div>
 
-          <dl className="mt-12 grid max-w-xl grid-cols-3 gap-4 border-t border-slate-200/90 pt-8 sm:gap-6">
+          <dl className="mt-10 grid max-w-xl grid-cols-3 gap-3 border-t border-slate-200/90 pt-7 sm:gap-5">
             {hero.stats.map(({ value, label }) => (
               <div
                 key={label}
@@ -62,7 +62,7 @@ export default function HeroSection({ hero, profile }: { hero: HeroContent; prof
               height={1100}
               priority
               sizes="(max-width: 1024px) 100vw, 45vw"
-              className="aspect-[4/5] h-full w-full object-cover"
+              className="aspect-[4/4.3] max-h-[540px] w-full object-cover"
             />
             <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-xl border border-white/25 bg-slate-950/75 px-4 py-3 text-white backdrop-blur-md">
               <div className="min-w-0">

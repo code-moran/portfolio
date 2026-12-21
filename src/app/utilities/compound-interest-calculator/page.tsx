@@ -72,7 +72,7 @@ export default function CompoundInterestCalculatorPage() {
       >
         <CompoundInterestCalculator />
 
-        <section className="px-4 pb-16 sm:px-6 lg:px-8">
+        <section className="border-t border-slate-200/80 px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
           <div className="mx-auto max-w-7xl space-y-6">
             <div className="grid gap-6 lg:grid-cols-2">
               <div className="panel p-6">
