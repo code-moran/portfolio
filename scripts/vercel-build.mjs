@@ -9,6 +9,10 @@ run("npx prisma generate");
 
 if (process.env.DATABASE_URL) {
   run("npx prisma migrate deploy");
+
+  if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
+    run("node scripts/seed-admin.mjs");
+  }
 } else {
   console.log("\n> Skipping prisma migrate deploy (DATABASE_URL is not set).");
 }
