@@ -596,7 +596,7 @@ export default function PayeCalculator() {
                   <Metric label="Net take-home pay" value={currencyFormatter.format(payrollResult.netPay)} emphasis />
                   <Metric label="PAYE payable" value={currencyFormatter.format(payrollResult.paye)} />
                   <Metric label="Taxable pay" value={currencyFormatter.format(payrollResult.taxablePay)} />
-                  <Metric label="Tax before relief" value={currencyFormatter.format(payrollResult.grossTax)} />
+                  <Metric label="Total deductions" value={currencyFormatter.format(payrollResult.totalDeductions)} />
                 </div>
 
                 {payrollResult.pensionablePay > 0 && (
@@ -668,6 +668,7 @@ export default function PayeCalculator() {
                     />
                   )}
                   <Row label="Total allowable pre-tax deductions" value={payrollResult.totalAllowableDeductions} />
+                  <Row label="Tax before relief" value={payrollResult.grossTax} />
                   <Row label="Personal relief" value={payrollResult.personalRelief} />
                   <Row label="Insurance relief (15%, max KSh 5,000)" value={payrollResult.insuranceRelief} />
                   <Row label="Total tax relief" value={payrollResult.totalRelief} />
@@ -727,6 +728,11 @@ function calculatePayeBeforeRelief(taxablePay: number) {
 }
 
 function NumberField({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+  const [isFocused, setIsFocused] = useState(false);
+  const [draft, setDraft] = useState(String(value));
+
+  const displayValue = isFocused ? draft : String(value);
+
   return (
     <label className="block">
       <span className="text-xs font-semibold text-slate-700">{label}</span>
@@ -736,10 +742,23 @@ function NumberField({ label, value, onChange }: { label: string; value: number;
         </span>
         <input
           type="number"
+          inputMode="decimal"
           min={0}
-          value={value}
-          onChange={(event) => onChange(sanitizeAmount(Number(event.target.value)))}
-          className="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-sm text-slate-950 tabular-nums focus:ring-0 focus:ring-offset-0"
+          placeholder="0"
+          value={displayValue}
+          onFocus={() => {
+            setIsFocused(true);
+            setDraft(value === 0 ? "" : String(value));
+          }}
+          onBlur={() => {
+            setIsFocused(false);
+          }}
+          onChange={(event) => {
+            const raw = event.target.value;
+            setDraft(raw);
+            onChange(raw.trim() === "" ? 0 : sanitizeAmount(Number(raw)));
+          }}
+          className="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-sm text-slate-950 tabular-nums placeholder:text-slate-400 focus:ring-0 focus:ring-offset-0"
         />
       </div>
     </label>

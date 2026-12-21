@@ -204,6 +204,11 @@ function NumberField({
   suffix?: string;
   step?: number;
 }) {
+  const [isFocused, setIsFocused] = useState(false);
+  const [draft, setDraft] = useState(String(value));
+
+  const displayValue = isFocused ? draft : String(value);
+
   return (
     <label className="block">
       <span className="text-xs font-semibold text-slate-700">{label}</span>
@@ -215,11 +220,24 @@ function NumberField({
         )}
         <input
           type="number"
+          inputMode="decimal"
           min={0}
           step={step}
-          value={value}
-          onChange={(event) => onChange(sanitizeAmount(Number(event.target.value)))}
-          className="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-sm text-slate-950 tabular-nums focus:ring-0 focus:ring-offset-0"
+          placeholder="0"
+          value={displayValue}
+          onFocus={() => {
+            setIsFocused(true);
+            setDraft(value === 0 ? "" : String(value));
+          }}
+          onBlur={() => {
+            setIsFocused(false);
+          }}
+          onChange={(event) => {
+            const raw = event.target.value;
+            setDraft(raw);
+            onChange(raw.trim() === "" ? 0 : sanitizeAmount(Number(raw)));
+          }}
+          className="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-sm text-slate-950 tabular-nums placeholder:text-slate-400 focus:ring-0 focus:ring-offset-0"
         />
         {suffix && (
           <span className="flex items-center border-l border-slate-200 bg-slate-50 px-3 font-mono text-xs font-semibold text-slate-500">
