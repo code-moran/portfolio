@@ -36,22 +36,22 @@ const faqs = [
   {
     question: "How is taxable pay calculated for Kenya PAYE?",
     answer:
-      "Taxable pay starts from gross monthly pay plus taxable benefits, then subtracts allowable deductions: pension contributions (NSSF plus voluntary pension, capped at KSh 30,000 per month), mortgage interest relief (capped at KSh 30,000 per month), SHIF (2.75% of gross pay, minimum KSh 300), and the Affordable Housing Levy (1.5% of gross pay).",
+      "Under the Tax Laws (Amendment) Act, 2024, taxable pay starts from gross monthly pay plus taxable benefits, then subtracts allowable pre-tax deductions: pension contributions (NSSF plus voluntary pension, capped at KSh 30,000/month), mortgage interest (capped at KSh 30,000/month), Post-Retirement Medical Fund (PRMF, capped at KSh 15,000/month), SHIF (2.75% of gross pay, minimum KSh 300), and the Affordable Housing Levy (1.5% of gross pay).",
   },
   {
     question: "How much is SHIF and the Affordable Housing Levy in Kenya?",
     answer:
-      "SHIF (Social Health Insurance Fund) is calculated at 2.75% of gross monthly salary with a minimum contribution of KSh 300. The Affordable Housing Levy is 1.5% of gross monthly salary for the employee, matched by 1.5% from the employer.",
+      "SHIF (Social Health Insurance Fund) is 2.75% of gross monthly salary with a minimum contribution of KSh 300 and no employer match. The Affordable Housing Levy is 1.5% of gross monthly salary for the employee, matched by 1.5% from the employer. Both are allowable pre-tax deductions before PAYE.",
   },
   {
-    question: "How are NSSF Tier I and Tier II contributions calculated?",
+    question: "How are NSSF Year 4 (2026) Tier I and Tier II contributions calculated?",
     answer:
-      "NSSF is calculated at 6% of pensionable pay for both employee and employer. Tier I applies to the first KSh 9,000 (up to KSh 540), and Tier II applies to pensionable earnings between KSh 9,000 and KSh 108,000 (up to KSh 5,940), for a maximum combined employee contribution of KSh 6,480 per month.",
+      "Under Year 4 of the NSSF Act 2013 (effective February 2026), NSSF is 6% of pensionable pay for both employee and employer. Tier I covers the first KSh 9,000 (max KSh 540), and Tier II covers earnings from KSh 9,001 to KSh 108,000 (max KSh 5,940), for a maximum combined employee contribution of KSh 6,480 per month.",
   },
   {
-    question: "What tax reliefs reduce monthly PAYE?",
+    question: "What tax reliefs and exemptions reduce monthly PAYE?",
     answer:
-      "Resident employees receive a standard monthly personal relief of KSh 2,400 deducted directly from gross PAYE tax. Eligible life, education, or health insurance premiums also qualify for 15% insurance relief, capped at KSh 5,000 per month.",
+      "Resident employees receive KSh 2,400/month in personal relief deducted from gross PAYE tax, plus 15% insurance relief on qualifying life, education, or health policies (capped at KSh 5,000/month). Qualifying Persons with Disabilities holding a KRA/NCPWD exemption certificate are exempt from PAYE on the first KSh 150,000/month of taxable income.",
   },
 ];
 
@@ -131,11 +131,11 @@ export default function PayeCalculatorPage() {
                     <strong className="text-slate-950">Taxable pay:</strong> KSh 150,000 − KSh 12,855 = KSh 137,145
                   </li>
                   <li>
-                    <strong className="text-slate-950">PAYE payable:</strong> KSh 35,927 gross tax − KSh 2,400 personal
-                    relief = KSh 33,527
+                    <strong className="text-slate-950">PAYE payable:</strong> KSh 35,926.85 gross tax − KSh 2,400.00
+                    personal relief = KSh 33,526.85
                   </li>
                   <li>
-                    <strong className="text-slate-950">Estimated net pay:</strong> KSh 103,618 per month
+                    <strong className="text-slate-950">Estimated net pay:</strong> KSh 103,618.15 per month
                   </li>
                 </ul>
                 <p className="mt-4 text-sm text-slate-600">

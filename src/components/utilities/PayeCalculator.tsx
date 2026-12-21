@@ -5,17 +5,26 @@ import { useMemo, useState } from "react";
 const currencyFormatter = new Intl.NumberFormat("en-KE", {
   style: "currency",
   currency: "KES",
-  maximumFractionDigits: 0,
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
 });
 
-const personalRelief = 2400;
-const insuranceReliefCap = 5000;
-const nssfRate = 0.06;
-const nssfLowerEarningsLimit = 9000;
-const nssfUpperEarningsLimit = 108000;
-const pensionReliefCap = 30000;
+// Kenya statutory payroll constants (Tax Laws (Amendment) Act, 2024 & NSSF Act 2013 Year 4 — effective Feb 2026)
+const PERSONAL_RELIEF = 2400;
+const INSURANCE_RELIEF_RATE = 0.15;
+const INSURANCE_RELIEF_CAP = 5000;
+const NSSF_RATE = 0.06;
+const NSSF_LOWER_EARNINGS_LIMIT = 9000;
+const NSSF_UPPER_EARNINGS_LIMIT = 108000;
+const SHIF_RATE = 0.0275;
+const SHIF_MINIMUM = 300;
+const HOUSING_LEVY_RATE = 0.015;
+const PENSION_DEDUCTION_CAP = 30000;
+const MORTGAGE_INTEREST_CAP = 30000;
+const PRMF_DEDUCTION_CAP = 15000;
+const DISABILITY_EXEMPTION_LIMIT = 150000;
 
-const payeBands = [
+const PAYE_BANDS = [
   { limit: 24000, rate: 0.1 },
   { limit: 8333, rate: 0.25 },
   { limit: 467667, rate: 0.3 },
@@ -23,54 +32,99 @@ const payeBands = [
   { limit: Number.POSITIVE_INFINITY, rate: 0.35 },
 ];
 
+function sanitizeAmount(value: number) {
+  if (!Number.isFinite(value) || value < 0) {
+    return 0;
+  }
+  return value;
+}
+
 export default function PayeCalculator() {
   const [grossPay, setGrossPay] = useState(150000);
   const [taxableBenefits, setTaxableBenefits] = useState(0);
   const [voluntaryPensionContribution, setVoluntaryPensionContribution] = useState(0);
   const [mortgageInterest, setMortgageInterest] = useState(0);
+  const [prmfContribution, setPrmfContribution] = useState(0);
   const [insurancePremium, setInsurancePremium] = useState(0);
   const [otherDeductions, setOtherDeductions] = useState(0);
   const [includeNssf, setIncludeNssf] = useState(true);
   const [includeShif, setIncludeShif] = useState(true);
   const [includeHousingLevy, setIncludeHousingLevy] = useState(true);
+  const [hasDisabilityExemption, setHasDisabilityExemption] = useState(false);
 
   const result = useMemo(() => {
-    const pensionablePay = Math.max(grossPay, 0);
-    const nssf = includeNssf ? calculateNssf(pensionablePay) : { tierOne: 0, tierTwo: 0, employeeTotal: 0, employerTotal: 0 };
-    const shif = includeShif && grossPay > 0 ? Math.max(300, grossPay * 0.0275) : 0;
-    const housingLevy = includeHousingLevy ? grossPay * 0.015 : 0;
-    const pensionRelief = Math.min(nssf.employeeTotal + voluntaryPensionContribution, pensionReliefCap);
-    const mortgageRelief = Math.min(mortgageInterest, 30000);
-    const taxablePay = Math.max(0, grossPay + taxableBenefits - pensionRelief - mortgageRelief - shif - housingLevy);
+    const safeGrossPay = sanitizeAmount(grossPay);
+    const safeBenefits = sanitizeAmount(taxableBenefits);
+    const safeVoluntaryPension = sanitizeAmount(voluntaryPensionContribution);
+    const safeMortgageInterest = sanitizeAmount(mortgageInterest);
+    const safePrmf = sanitizeAmount(prmfContribution);
+    const safeInsurancePremium = sanitizeAmount(insurancePremium);
+    const safeOtherDeductions = sanitizeAmount(otherDeductions);
+
+    const nssf = includeNssf
+      ? calculateNssf(safeGrossPay)
+      : { tierOne: 0, tierTwo: 0, employeeTotal: 0, employerTotal: 0 };
+
+    const shif = includeShif && safeGrossPay > 0 ? Math.max(SHIF_MINIMUM, safeGrossPay * SHIF_RATE) : 0;
+    const housingLevy = includeHousingLevy ? safeGrossPay * HOUSING_LEVY_RATE : 0;
+    const employerHousingLevy = housingLevy;
+
+    // Allowable pre-tax deductions under Tax Laws (Amendment) Act, 2024
+    const pensionDeduction = Math.min(nssf.employeeTotal + safeVoluntaryPension, PENSION_DEDUCTION_CAP);
+    const mortgageDeduction = Math.min(safeMortgageInterest, MORTGAGE_INTEREST_CAP);
+    const prmfDeduction = Math.min(safePrmf, PRMF_DEDUCTION_CAP);
+    const totalAllowableDeductions = shif + housingLevy + pensionDeduction + mortgageDeduction + prmfDeduction;
+
+    const grossTaxableIncome = safeGrossPay + safeBenefits;
+    const taxablePayBeforeDisability = Math.max(0, grossTaxableIncome - totalAllowableDeductions);
+    const disabilityExemption = hasDisabilityExemption
+      ? Math.min(taxablePayBeforeDisability, DISABILITY_EXEMPTION_LIMIT)
+      : 0;
+    const taxablePay = Math.max(0, taxablePayBeforeDisability - disabilityExemption);
+
     const grossTax = calculatePayeBeforeRelief(taxablePay);
-    const insuranceRelief = Math.min(insurancePremium * 0.15, insuranceReliefCap);
+    const personalRelief = grossTaxableIncome > 0 ? PERSONAL_RELIEF : 0;
+    const insuranceRelief = Math.min(safeInsurancePremium * INSURANCE_RELIEF_RATE, INSURANCE_RELIEF_CAP);
     const totalRelief = personalRelief + insuranceRelief;
     const paye = Math.max(0, grossTax - totalRelief);
-    const statutoryDeductions = shif + housingLevy + nssf.employeeTotal + voluntaryPensionContribution + otherDeductions;
-    const netPay = grossPay - statutoryDeductions - paye;
+
+    // Cash deductions taken directly from gross pay on the payslip
+    const payrollDeductionsBeforePaye =
+      nssf.employeeTotal + shif + housingLevy + safeVoluntaryPension + safePrmf + safeOtherDeductions;
+    const totalDeductions = payrollDeductionsBeforePaye + paye;
+    const netPay = safeGrossPay - totalDeductions;
 
     return {
+      pensionablePay: safeGrossPay,
       nssf,
-      pensionablePay,
       shif,
       housingLevy,
-      pensionRelief,
+      employerHousingLevy,
+      pensionDeduction,
+      mortgageDeduction,
+      prmfDeduction,
+      totalAllowableDeductions,
+      disabilityExemption,
       taxablePay,
       grossTax,
+      personalRelief,
       insuranceRelief,
       totalRelief,
       paye,
-      statutoryDeductions,
+      payrollDeductionsBeforePaye,
+      totalDeductions,
       netPay,
     };
   }, [
     grossPay,
+    hasDisabilityExemption,
     includeHousingLevy,
     includeNssf,
     includeShif,
     insurancePremium,
     mortgageInterest,
     otherDeductions,
+    prmfContribution,
     taxableBenefits,
     voluntaryPensionContribution,
   ]);
@@ -82,16 +136,42 @@ export default function PayeCalculator() {
           <h2 className="text-base font-semibold text-slate-950">Monthly pay details</h2>
           <div className="mt-4 space-y-3">
             <NumberField label="Gross monthly pay" value={grossPay} onChange={setGrossPay} />
-            <NumberField label="Taxable benefits" value={taxableBenefits} onChange={setTaxableBenefits} />
-            <NumberField label="Voluntary pension contribution" value={voluntaryPensionContribution} onChange={setVoluntaryPensionContribution} />
-            <NumberField label="Mortgage interest relief deduction" value={mortgageInterest} onChange={setMortgageInterest} />
-            <NumberField label="Insurance premium" value={insurancePremium} onChange={setInsurancePremium} />
-            <NumberField label="Other deductions" value={otherDeductions} onChange={setOtherDeductions} />
+            <NumberField label="Taxable non-cash benefits" value={taxableBenefits} onChange={setTaxableBenefits} />
+            <NumberField
+              label="Voluntary pension contribution (total pension cap KSh 30,000)"
+              value={voluntaryPensionContribution}
+              onChange={setVoluntaryPensionContribution}
+            />
+            <NumberField
+              label="Mortgage interest deduction (max KSh 30,000)"
+              value={mortgageInterest}
+              onChange={setMortgageInterest}
+            />
+            <NumberField
+              label="Post-Retirement Medical Fund — PRMF (max KSh 15,000)"
+              value={prmfContribution}
+              onChange={setPrmfContribution}
+            />
+            <NumberField
+              label="Qualifying insurance premium (15% relief, max KSh 5,000)"
+              value={insurancePremium}
+              onChange={setInsurancePremium}
+            />
+            <NumberField
+              label="Other post-tax payroll deductions (SACCO, loans)"
+              value={otherDeductions}
+              onChange={setOtherDeductions}
+            />
 
-            <div className="grid gap-2 sm:grid-cols-2">
-              <Toggle label="Include NSSF Tier I and II" checked={includeNssf} onChange={setIncludeNssf} />
-              <Toggle label="Include SHIF at 2.75% min KSh 300" checked={includeShif} onChange={setIncludeShif} />
-              <Toggle label="Include housing levy at 1.5%" checked={includeHousingLevy} onChange={setIncludeHousingLevy} />
+            <div className="grid gap-2 pt-1 sm:grid-cols-2">
+              <Toggle label="NSSF Year 4 (Tier I & II)" checked={includeNssf} onChange={setIncludeNssf} />
+              <Toggle label="SHIF (2.75%, min KSh 300)" checked={includeShif} onChange={setIncludeShif} />
+              <Toggle label="Housing Levy (1.5%)" checked={includeHousingLevy} onChange={setIncludeHousingLevy} />
+              <Toggle
+                label="Disability tax exemption (first KSh 150,000)"
+                checked={hasDisabilityExemption}
+                onChange={setHasDisabilityExemption}
+              />
             </div>
           </div>
         </div>
@@ -110,23 +190,36 @@ export default function PayeCalculator() {
           <div className="panel p-4 sm:p-5">
             <h2 className="text-base font-semibold text-slate-950">Breakdown</h2>
             <div className="mt-3 divide-y divide-slate-200">
-              <Row label="NSSF pensionable pay from gross pay" value={result.pensionablePay} />
-              <Row label="NSSF Tier I employee contribution" value={result.nssf.tierOne} />
-              <Row label="NSSF Tier II employee contribution" value={result.nssf.tierTwo} />
+              <Row label="NSSF Tier I employee (6% up to KSh 9,000)" value={result.nssf.tierOne} />
+              <Row label="NSSF Tier II employee (6% of KSh 9,001 – 108,000)" value={result.nssf.tierTwo} />
               <Row label="Total employee NSSF" value={result.nssf.employeeTotal} />
-              <Row label="Employer NSSF match" value={result.nssf.employerTotal} />
-              <Row label="SHIF deduction" value={result.shif} />
-              <Row label="Affordable Housing Levy" value={result.housingLevy} />
-              <Row label="Pension relief deduction used for PAYE" value={result.pensionRelief} />
-              <Row label="Personal relief" value={personalRelief} />
-              <Row label="Insurance relief" value={result.insuranceRelief} />
-              <Row label="Total relief" value={result.totalRelief} />
-              <Row label="Total deductions before PAYE" value={result.statutoryDeductions} />
+              <Row label="SHIF deduction (2.75%, min KSh 300)" value={result.shif} />
+              <Row label="Affordable Housing Levy (1.5%)" value={result.housingLevy} />
+              <Row label="Allowable pension deduction (max KSh 30,000)" value={result.pensionDeduction} />
+              {result.mortgageDeduction > 0 && (
+                <Row label="Allowable mortgage interest deduction (max KSh 30,000)" value={result.mortgageDeduction} />
+              )}
+              {result.prmfDeduction > 0 && (
+                <Row label="Allowable PRMF deduction (max KSh 15,000)" value={result.prmfDeduction} />
+              )}
+              {result.disabilityExemption > 0 && (
+                <Row label="Disability tax exemption (first KSh 150,000)" value={result.disabilityExemption} />
+              )}
+              <Row label="Total allowable pre-tax deductions" value={result.totalAllowableDeductions} />
+              <Row label="Personal relief" value={result.personalRelief} />
+              <Row label="Insurance relief (15%, max KSh 5,000)" value={result.insuranceRelief} />
+              <Row label="Total tax relief" value={result.totalRelief} />
+              <Row label="Total payroll deductions (incl. PAYE)" value={result.totalDeductions} />
+              <Row label="Employer NSSF match (6%)" value={result.nssf.employerTotal} />
+              <Row label="Employer Housing Levy match (1.5%)" value={result.employerHousingLevy} />
             </div>
           </div>
 
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-            This estimate derives NSSF pensionable pay from gross pay, then applies Tier I at 6% up to KSh 9,000 and Tier II at 6% from KSh 9,001 to KSh 108,000. Confirm payroll treatment with KRA, NSSF, or a qualified payroll professional before filing or paying tax.
+            Calculated using Kenya KRA PAYE bands, the Tax Laws (Amendment) Act, 2024 (SHIF, Housing Levy, PRMF, and
+            updated KSh 30,000 pension &amp; mortgage caps as allowable pre-tax deductions), and NSSF Act 2013 Year 4
+            limits (effective February 2026: Tier I up to KSh 9,000; Tier II up to KSh 108,000). Confirm payroll
+            treatment with KRA, NSSF, or a qualified payroll professional before filing.
           </div>
         </div>
       </div>
@@ -135,10 +228,14 @@ export default function PayeCalculator() {
 }
 
 function calculateNssf(pensionablePay: number) {
-  const tierOnePensionablePay = Math.min(Math.max(pensionablePay, 0), nssfLowerEarningsLimit);
-  const tierTwoPensionablePay = Math.min(Math.max(pensionablePay - nssfLowerEarningsLimit, 0), nssfUpperEarningsLimit - nssfLowerEarningsLimit);
-  const tierOne = tierOnePensionablePay * nssfRate;
-  const tierTwo = tierTwoPensionablePay * nssfRate;
+  const safePay = sanitizeAmount(pensionablePay);
+  const tierOnePensionablePay = Math.min(safePay, NSSF_LOWER_EARNINGS_LIMIT);
+  const tierTwoPensionablePay = Math.min(
+    Math.max(safePay - NSSF_LOWER_EARNINGS_LIMIT, 0),
+    NSSF_UPPER_EARNINGS_LIMIT - NSSF_LOWER_EARNINGS_LIMIT,
+  );
+  const tierOne = tierOnePensionablePay * NSSF_RATE;
+  const tierTwo = tierTwoPensionablePay * NSSF_RATE;
   const employeeTotal = tierOne + tierTwo;
 
   return {
@@ -150,10 +247,10 @@ function calculateNssf(pensionablePay: number) {
 }
 
 function calculatePayeBeforeRelief(taxablePay: number) {
-  let remaining = taxablePay;
+  let remaining = sanitizeAmount(taxablePay);
   let tax = 0;
 
-  for (const band of payeBands) {
+  for (const band of PAYE_BANDS) {
     const amount = Math.min(remaining, band.limit);
     tax += amount * band.rate;
     remaining -= amount;
@@ -176,7 +273,7 @@ function NumberField({ label, value, onChange }: { label: string; value: number;
           type="number"
           min={0}
           value={value}
-          onChange={(event) => onChange(Number(event.target.value))}
+          onChange={(event) => onChange(sanitizeAmount(Number(event.target.value)))}
           className="min-w-0 flex-1 rounded-md px-3 py-1.5 text-sm text-slate-950 outline-none"
         />
       </div>
@@ -188,14 +285,23 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   return (
     <label className="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700">
       {label}
-      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="h-4 w-4 accent-slate-950" />
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        className="h-4 w-4 accent-slate-950"
+      />
     </label>
   );
 }
 
 function Metric({ label, value, emphasis = false }: { label: string; value: string; emphasis?: boolean }) {
   return (
-    <div className={`rounded-lg border p-4 ${emphasis ? "border-slate-950 bg-slate-950 text-white" : "border-slate-200 bg-slate-50 text-slate-950"}`}>
+    <div
+      className={`rounded-lg border p-4 ${
+        emphasis ? "border-slate-950 bg-slate-950 text-white" : "border-slate-200 bg-slate-50 text-slate-950"
+      }`}
+    >
       <p className={`text-sm ${emphasis ? "text-slate-300" : "text-slate-500"}`}>{label}</p>
       <p className="mt-1 text-xl font-semibold">{value}</p>
     </div>
