@@ -6,7 +6,7 @@ import { buildPageMetadata, buildWebApplicationJsonLd, serializeJsonLd } from "@
 
 const pageTitle = "Compound Interest Calculator";
 const pageDescription =
-  "Project savings and investment growth in KES using compound interest, monthly recurring contributions, compounding frequency, and inflation-adjusted purchasing power.";
+  "Project Kenya investment growth in KES with compound interest, 15% MMF / 5% SACCO / 0% IFB withholding tax, inflation adjustment, contribution step-ups, goal planning, and CSV export.";
 const pagePath = "/utilities/compound-interest-calculator";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -53,11 +53,11 @@ export default function CompoundInterestCalculatorPage() {
     path: pagePath,
     dateModified: "2026-12-21",
     featureList: [
-      "Compound interest projection in Kenyan Shillings (KES)",
-      "Initial principal plus recurring monthly contributions",
-      "Annual, quarterly, monthly, and daily compounding frequencies",
-      "Inflation-adjusted purchasing power (real future value) calculation",
-      "Real annual return calculation using the Fisher equation",
+      "Compound interest projection and reverse target-goal planner in KES",
+      "Kenya asset presets for MMF (15% WHT), SACCO (5% WHT), Tax-Free IFB (0% WHT), and Index Funds",
+      "Withholding tax, annual management fee drag, and inflation-adjusted real purchasing power",
+      "Annual contribution step-up, start/end deposit timing, and annual/quarterly/monthly/daily compounding",
+      "Interactive growth chart, year-by-year schedule, shareable scenario links, and CSV export",
     ],
     faqs,
   });
