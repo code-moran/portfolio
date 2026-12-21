@@ -41,6 +41,33 @@ export async function getPortfolioContent(): Promise<PortfolioContent> {
   return fileContent;
 }
 
+export async function getPortfolioLastModified(): Promise<Date> {
+  "use cache";
+
+  cacheTag(contentTag);
+  cacheLife("hours");
+
+  const prisma = getPrisma();
+
+  if (prisma) {
+    const content = await prisma.portfolioContent.findUnique({
+      where: { id: "singleton" },
+      select: { updatedAt: true },
+    });
+
+    if (content?.updatedAt) {
+      return content.updatedAt;
+    }
+  }
+
+  try {
+    const stats = await fs.stat(contentPath);
+    return stats.mtime;
+  } catch {
+    return new Date("2026-01-01T00:00:00.000Z");
+  }
+}
+
 export async function savePortfolioContent(content: PortfolioContent) {
   const prisma = getPrisma();
 

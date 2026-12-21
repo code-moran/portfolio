@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Calculator, Landmark, TrendingUp } from "lucide-react";
 import UtilityShell from "@/components/utilities/UtilityShell";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildCollectionPageJsonLd, buildPageMetadata, serializeJsonLd } from "@/lib/seo";
 
 const pageTitle = "Utilities";
 const pageDescription = "Free mini apps and calculators for Kenya payroll, finance planning, and everyday product decisions.";
@@ -12,6 +12,7 @@ export const metadata: Metadata = buildPageMetadata({
   title: pageTitle,
   description: pageDescription,
   path: pagePath,
+  useRouteOgImage: true,
   keywords: [
     "Kenya calculators",
     "PAYE calculator",
@@ -36,30 +37,31 @@ const utilities = [
 ];
 
 export default function UtilitiesPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
+  const jsonLd = buildCollectionPageJsonLd({
     name: pageTitle,
     description: pageDescription,
-    url: pagePath,
-    hasPart: utilities.map((utility) => ({
-      "@type": "WebApplication",
+    path: pagePath,
+    items: utilities.map((utility) => ({
       name: utility.title,
       description: utility.description,
-      url: utility.href,
+      path: utility.href,
     })),
-  };
+  });
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <UtilityShell
         kicker="Mini Apps"
         title="Utilities for quick planning and everyday calculations."
         description="A small collection of focused tools for payroll, finance, and product planning. More utilities can be added here over time."
+        breadcrumbs={[
+          { name: "Home", path: "/" },
+          { name: "Utilities", path: pagePath },
+        ]}
       >
         <section className="px-4 py-8 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">

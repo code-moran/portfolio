@@ -21,6 +21,10 @@ export function absoluteUrl(path = "/", contentUrl?: string) {
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+export function serializeJsonLd(data: unknown) {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 type BuildPageMetadataInput = {
   title: string;
   description: string;
@@ -29,6 +33,7 @@ type BuildPageMetadataInput = {
   keywords?: string[];
   siteName?: string;
   imageAlt?: string;
+  useRouteOgImage?: boolean;
   noIndex?: boolean;
 };
 
@@ -40,6 +45,7 @@ export function buildPageMetadata({
   keywords,
   siteName = SITE_NAME,
   imageAlt,
+  useRouteOgImage = false,
   noIndex = false,
 }: BuildPageMetadataInput): Metadata {
   return {
@@ -58,18 +64,22 @@ export function buildPageMetadata({
       siteName,
       title,
       description,
-      images: [
-        {
-          ...DEFAULT_OG_IMAGE,
-          alt: imageAlt ?? title,
-        },
-      ],
+      ...(useRouteOgImage
+        ? {}
+        : {
+            images: [
+              {
+                ...DEFAULT_OG_IMAGE,
+                alt: imageAlt ?? title,
+              },
+            ],
+          }),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [DEFAULT_OG_IMAGE.url],
+      ...(useRouteOgImage ? {} : { images: [DEFAULT_OG_IMAGE.url] }),
     },
     robots: noIndex
       ? { index: false, follow: false }
@@ -153,26 +163,100 @@ export function buildWebApplicationJsonLd({
   path,
   category = "FinanceApplication",
   siteUrl,
+  faqs,
 }: {
   name: string;
   description: string;
   path: string;
   category?: string;
   siteUrl?: string;
+  faqs?: Array<{ question: string; answer: string }>;
 }) {
-  return {
-    "@context": "https://schema.org",
+  const webApp = {
     "@type": "WebApplication",
+    "@id": `${absoluteUrl(path, siteUrl)}#webapp`,
     name,
     description,
     url: absoluteUrl(path, siteUrl),
     applicationCategory: category,
     operatingSystem: "Any",
     browserRequirements: "Requires JavaScript",
+    inLanguage: "en-US",
     offers: {
       "@type": "Offer",
       price: "0",
       priceCurrency: "KES",
     },
+  };
+
+  if (!faqs || faqs.length === 0) {
+    return {
+      "@context": "https://schema.org",
+      ...webApp,
+    };
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      webApp,
+      {
+        "@type": "FAQPage",
+        "@id": `${absoluteUrl(path, siteUrl)}#faq`,
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      },
+    ],
+  };
+}
+
+export function buildCollectionPageJsonLd({
+  name,
+  description,
+  path,
+  items,
+  siteUrl,
+}: {
+  name: string;
+  description: string;
+  path: string;
+  items: Array<{ name: string; description: string; path: string }>;
+  siteUrl?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name,
+    description,
+    url: absoluteUrl(path, siteUrl),
+    inLanguage: "en-US",
+    hasPart: items.map((item) => ({
+      "@type": "WebApplication",
+      name: item.name,
+      description: item.description,
+      url: absoluteUrl(item.path, siteUrl),
+    })),
+  };
+}
+
+export function buildBreadcrumbJsonLd(
+  items: Array<{ name: string; path: string }>,
+  siteUrl?: string,
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: absoluteUrl(item.path, siteUrl),
+    })),
   };
 }

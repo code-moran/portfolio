@@ -5,7 +5,7 @@ import ProjectsSection from "@/components/ProjectsSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import { getPortfolioContent } from "@/lib/portfolio-content";
-import { buildHomeJsonLd, buildPageMetadata } from "@/lib/seo";
+import { buildHomeJsonLd, buildPageMetadata, serializeJsonLd } from "@/lib/seo";
 
 export async function generateMetadata() {
   const content = await getPortfolioContent();
@@ -29,7 +29,7 @@ export default async function Home() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <Navigation profile={content.profile} />
       <main id="main-content" className="min-h-screen">

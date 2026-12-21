@@ -34,9 +34,9 @@ export default function HeroSection({ hero, profile }: { hero: HeroContent; prof
 
           <dl className="mt-12 grid max-w-2xl grid-cols-3 gap-4 border-t border-slate-200 pt-8">
             {hero.stats.map(({ value, label }) => (
-              <div key={label}>
-                <dt className="text-2xl font-semibold text-slate-950">{value}</dt>
-                <dd className="mt-1 text-sm text-slate-500">{label}</dd>
+              <div key={label} className="flex flex-col-reverse">
+                <dt className="mt-1 text-sm text-slate-500">{label}</dt>
+                <dd className="text-2xl font-semibold text-slate-950">{value}</dd>
               </div>
             ))}
           </dl>

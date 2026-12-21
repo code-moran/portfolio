@@ -59,7 +59,13 @@ export default function ProjectsSection({
             {featuredProjects.map((project) => (
               <article key={project.id} className="panel overflow-hidden">
                 <div className="relative h-64 border-b border-slate-200 bg-slate-100">
-                  <Image src={project.image ?? "/project3.jpg"} alt={project.title} fill className="object-cover" />
+                  <Image
+                    src={project.image ?? "/project3.jpg"}
+                    alt={project.title}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover"
+                  />
                 </div>
 
                 <div className="p-6">
@@ -67,7 +73,7 @@ export default function ProjectsSection({
                   <h3 className="mt-4 text-xl font-semibold text-slate-950">{project.title}</h3>
                   <p className="mt-3 leading-7 text-slate-600">{project.description}</p>
                   <ProjectTech technologies={project.technologies} />
-                  <ProjectLinks github={project.github} live={project.live} />
+                  <ProjectLinks title={project.title} github={project.github} live={project.live} />
                 </div>
               </article>
             ))}
@@ -82,7 +88,7 @@ export default function ProjectsSection({
                 <h3 className="mt-4 text-lg font-semibold text-slate-950">{project.title}</h3>
                 <p className="mt-3 text-sm leading-6 text-slate-600">{project.description}</p>
                 <ProjectTech technologies={project.technologies.slice(0, 4)} />
-                <ProjectLinks github={project.github} live={project.live} compact />
+                <ProjectLinks title={project.title} github={project.github} live={project.live} compact />
               </article>
             ))}
           </div>
@@ -119,17 +125,55 @@ function ProjectTech({ technologies }: { technologies: string[] }) {
   );
 }
 
-function ProjectLinks({ github, live, compact = false }: { github: string; live: string; compact?: boolean }) {
+function isValidProjectUrl(url: string) {
+  const trimmed = url.trim();
+  return Boolean(trimmed && trimmed !== "#");
+}
+
+function ProjectLinks({
+  title,
+  github,
+  live,
+  compact = false,
+}: {
+  title: string;
+  github: string;
+  live: string;
+  compact?: boolean;
+}) {
+  const hasGithub = isValidProjectUrl(github);
+  const hasLive = isValidProjectUrl(live);
+
+  if (!hasGithub && !hasLive) {
+    return null;
+  }
+
   return (
     <div className={`flex gap-3 ${compact ? "mt-5" : "mt-6"}`}>
-      <a href={github} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-slate-950">
-        <Github size={16} />
-        Code
-      </a>
-      <a href={live} className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-slate-950">
-        <ExternalLink size={16} />
-        Live
-      </a>
+      {hasGithub && (
+        <a
+          href={github}
+          target={github.startsWith("http") ? "_blank" : undefined}
+          rel={github.startsWith("http") ? "noopener noreferrer" : undefined}
+          aria-label={`View ${title} source code`}
+          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-slate-950"
+        >
+          <Github size={16} aria-hidden />
+          Code
+        </a>
+      )}
+      {hasLive && (
+        <a
+          href={live}
+          target={live.startsWith("http") ? "_blank" : undefined}
+          rel={live.startsWith("http") ? "noopener noreferrer" : undefined}
+          aria-label={`Open ${title} live site`}
+          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-slate-950"
+        >
+          <ExternalLink size={16} aria-hidden />
+          Live
+        </a>
+      )}
     </div>
   );
 }
