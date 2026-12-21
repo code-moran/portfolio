@@ -6,7 +6,7 @@ import { buildPageMetadata, buildWebApplicationJsonLd, serializeJsonLd } from "@
 
 const pageTitle = "Compound Interest Calculator";
 const pageDescription =
-  "Project savings and investment growth in KES using compound interest, monthly recurring contributions, and annual, quarterly, monthly, or daily compounding.";
+  "Project savings and investment growth in KES using compound interest, monthly recurring contributions, compounding frequency, and inflation-adjusted purchasing power.";
 const pagePath = "/utilities/compound-interest-calculator";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -35,9 +35,9 @@ const faqs = [
       "Yes. More frequent compounding (such as monthly or daily rather than annually) adds earned interest to your balance sooner, which slightly increases your effective annual yield for the same nominal interest rate.",
   },
   {
-    question: "Are taxes, inflation, or management fees included?",
+    question: "How does inflation adjustment work in this calculator?",
     answer:
-      "No. The calculator shows gross projected growth before withholding tax (such as 15% on money market fund interest in Kenya), fund management fees, and inflation. To approximate real or after-tax growth, enter your expected net annual return rate.",
+      "When inflation adjustment is enabled, the calculator discounts the nominal future value by (1 + inflation rate)^years to show its equivalent purchasing power in today's KES, and computes your real annual return using the Fisher equation: ((1 + nominal rate) / (1 + inflation rate)) − 1. Withholding tax and fund management fees are still excluded.",
   },
   {
     question: "How much can KSh 10,000 per month grow in 10 years at 12%?",
@@ -51,6 +51,14 @@ export default function CompoundInterestCalculatorPage() {
     name: pageTitle,
     description: pageDescription,
     path: pagePath,
+    dateModified: "2026-12-21",
+    featureList: [
+      "Compound interest projection in Kenyan Shillings (KES)",
+      "Initial principal plus recurring monthly contributions",
+      "Annual, quarterly, monthly, and daily compounding frequencies",
+      "Inflation-adjusted purchasing power (real future value) calculation",
+      "Real annual return calculation using the Fisher equation",
+    ],
     faqs,
   });
 
@@ -109,7 +117,11 @@ export default function CompoundInterestCalculatorPage() {
                     <strong className="text-slate-950">Interest earned:</strong> KSh 1,330,426
                   </li>
                   <li>
-                    <strong className="text-slate-950">Projected future value:</strong> KSh 2,630,426
+                    <strong className="text-slate-950">Projected future value (nominal):</strong> KSh 2,630,426
+                  </li>
+                  <li>
+                    <strong className="text-slate-950">Today&apos;s purchasing power (at 5.5% inflation):</strong>{" "}
+                    approx. KSh 1,539,932 (6.16% real annual return)
                   </li>
                 </ul>
                 <p className="mt-4 text-sm text-slate-600">

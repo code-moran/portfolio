@@ -114,6 +114,16 @@ export function buildHomeJsonLd(content: PortfolioContent) {
         publisher: { "@id": `${baseUrl}/#person` },
       },
       {
+        "@type": "ProfilePage",
+        "@id": `${baseUrl}/#profilepage`,
+        url: baseUrl,
+        name: content.site.title,
+        description: content.site.description,
+        inLanguage: "en-US",
+        isPartOf: { "@id": `${baseUrl}/#website` },
+        mainEntity: { "@id": `${baseUrl}/#person` },
+      },
+      {
         "@type": "Person",
         "@id": `${baseUrl}/#person`,
         name: content.profile.name,
@@ -123,6 +133,7 @@ export function buildHomeJsonLd(content: PortfolioContent) {
         description: content.site.description,
         email: `mailto:${content.profile.email}`,
         telephone: content.profile.phone,
+        knowsLanguage: ["English", "Swahili"],
         address: {
           "@type": "PostalAddress",
           addressLocality: locality,
@@ -147,11 +158,32 @@ export function buildHomeJsonLd(content: PortfolioContent) {
         image: imageUrl,
         description: content.site.description,
         provider: { "@id": `${baseUrl}/#person` },
-        areaServed: {
-          "@type": "Country",
-          name: "Kenya",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: locality,
+          addressCountry: "KE",
         },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: -1.2921,
+          longitude: 36.8219,
+        },
+        areaServed: [
+          { "@type": "Country", name: "Kenya" },
+          { "@type": "Place", name: "Worldwide (Remote)" },
+        ],
         serviceType: content.about.services,
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Systems Development Consulting Services",
+          itemListElement: content.about.services.map((service) => ({
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: service,
+            },
+          })),
+        },
       },
     ],
   };
@@ -163,6 +195,8 @@ export function buildWebApplicationJsonLd({
   path,
   category = "FinanceApplication",
   siteUrl,
+  dateModified,
+  featureList,
   faqs,
 }: {
   name: string;
@@ -170,18 +204,29 @@ export function buildWebApplicationJsonLd({
   path: string;
   category?: string;
   siteUrl?: string;
+  dateModified?: string;
+  featureList?: string[];
   faqs?: Array<{ question: string; answer: string }>;
 }) {
+  const baseUrl = getSiteUrl(siteUrl);
+  const pageUrl = absoluteUrl(path, siteUrl);
+
   const webApp = {
     "@type": "WebApplication",
-    "@id": `${absoluteUrl(path, siteUrl)}#webapp`,
+    "@id": `${pageUrl}#webapp`,
     name,
     description,
-    url: absoluteUrl(path, siteUrl),
+    url: pageUrl,
     applicationCategory: category,
     operatingSystem: "Any",
     browserRequirements: "Requires JavaScript",
     inLanguage: "en-US",
+    isAccessibleForFree: true,
+    isPartOf: { "@id": `${baseUrl}/#website` },
+    author: { "@id": `${baseUrl}/#person` },
+    publisher: { "@id": `${baseUrl}/#person` },
+    ...(dateModified ? { dateModified } : {}),
+    ...(featureList && featureList.length > 0 ? { featureList } : {}),
     offers: {
       "@type": "Offer",
       price: "0",
@@ -202,7 +247,7 @@ export function buildWebApplicationJsonLd({
       webApp,
       {
         "@type": "FAQPage",
-        "@id": `${absoluteUrl(path, siteUrl)}#faq`,
+        "@id": `${pageUrl}#faq`,
         mainEntity: faqs.map((faq) => ({
           "@type": "Question",
           name: faq.question,

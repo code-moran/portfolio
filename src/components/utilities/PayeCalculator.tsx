@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ArrowDown, ChevronDown } from "lucide-react";
 import { useMemo, useState } from "react";
 
 type EngagementType = "permanent" | "contract" | "part-time" | "consultancy";
@@ -274,15 +274,15 @@ export default function PayeCalculator() {
   }, [businessExpenses, grossPay, includeConsultantShif, isResidentConsultant, isVatRegistered]);
 
   return (
-    <section className="px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <section className="px-4 py-5 pb-24 sm:px-6 sm:py-8 sm:pb-24 lg:px-8 lg:pb-8">
       <div className="mx-auto max-w-7xl space-y-4">
         <div className="panel p-3.5 sm:p-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col-reverse gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-cyan-700">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-700 sm:text-xs">
                 Employment / Engagement Type
               </p>
-              <p className="mt-1 text-sm text-slate-600">{activeMode.shortNote}</p>
+              <p className="mt-1 text-xs leading-5 text-slate-600 sm:text-sm sm:leading-6">{activeMode.shortNote}</p>
             </div>
 
             <div
@@ -299,7 +299,7 @@ export default function PayeCalculator() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setEngagementType(mode.id)}
-                    className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                    className={`min-h-10 rounded-lg px-3 py-2 text-xs font-semibold transition-all sm:min-h-9 sm:px-3.5 sm:text-sm ${
                       active
                         ? "bg-slate-950 text-white shadow-xs"
                         : "text-slate-600 hover:bg-white hover:text-slate-950"
@@ -314,17 +314,21 @@ export default function PayeCalculator() {
         </div>
 
         {engagementType === "consultancy" ? (
-          <div className="grid items-start gap-5 lg:grid-cols-[0.88fr_1.12fr]">
-            <div className="panel p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-[0.88fr_1.12fr]">
+            <div className="panel p-4 sm:p-6">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="text-base font-bold tracking-tight text-slate-950">Consultancy invoice details</h2>
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick fee presets">
+                <div
+                  className="grid grid-cols-5 gap-1.5 sm:flex sm:flex-wrap"
+                  role="group"
+                  aria-label="Quick fee presets"
+                >
                   {SALARY_PRESETS.map((preset) => (
                     <button
                       key={preset.value}
                       type="button"
                       onClick={() => setGrossPay(preset.value)}
-                      className={`rounded-lg px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
+                      className={`min-h-9 rounded-lg px-2 py-1.5 font-mono text-xs font-semibold transition-colors sm:min-h-8 sm:px-2.5 sm:py-1 ${
                         grossPay === preset.value
                           ? "bg-slate-950 text-white"
                           : "border border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white hover:text-slate-950"
@@ -336,7 +340,7 @@ export default function PayeCalculator() {
                 </div>
               </div>
 
-              <div className="mt-5 space-y-3.5">
+              <div className="mt-4 space-y-3.5">
                 <NumberField label="Gross monthly consultancy fee (excl. VAT)" value={grossPay} onChange={setGrossPay} />
                 <NumberField
                   label="Allowable monthly business expenses (for tax provision estimate)"
@@ -344,7 +348,7 @@ export default function PayeCalculator() {
                   onChange={setBusinessExpenses}
                 />
 
-                <div className="grid gap-2.5 pt-2 sm:grid-cols-2">
+                <div className="grid gap-2 pt-1 sm:grid-cols-2">
                   <Toggle
                     label={isResidentConsultant ? "Kenya resident (5% WHT)" : "Non-resident (20% WHT)"}
                     checked={isResidentConsultant}
@@ -362,8 +366,8 @@ export default function PayeCalculator() {
               </div>
             </div>
 
-            <div className="space-y-4 lg:sticky lg:top-20">
-              <div className="panel p-5 sm:p-6">
+            <div id="paye-results" className="scroll-mt-20 space-y-4 lg:sticky lg:top-20">
+              <div className="panel p-4 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-base font-bold tracking-tight text-slate-950">Consultancy payout &amp; tax</h2>
                   <span className="rounded-full border border-cyan-200/80 bg-cyan-50 px-3 py-1 font-mono text-xs font-semibold text-cyan-900 tabular-nums">
@@ -372,11 +376,12 @@ export default function PayeCalculator() {
                   </span>
                 </div>
 
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
                   <Metric
                     label={isVatRegistered ? "Net fee after WHT (excl. VAT)" : "Net payout from client"}
                     value={currencyFormatter.format(consultancyResult.netFeeAfterWht)}
                     emphasis
+                    fullWidthOnMobile
                   />
                   <Metric
                     label={`Withholding tax (${(consultancyResult.whtRate * 100).toFixed(0)}%)`}
@@ -399,6 +404,7 @@ export default function PayeCalculator() {
                             ? consultancyResult.whtCreditSurplus
                             : consultancyResult.taxBalanceToSetAside,
                         )}
+                        fullWidthOnMobile
                       />
                     </>
                   ) : (
@@ -410,6 +416,7 @@ export default function PayeCalculator() {
                       <Metric
                         label="Client bank transfer"
                         value={currencyFormatter.format(consultancyResult.clientBankTransfer)}
+                        fullWidthOnMobile
                       />
                     </>
                   )}
@@ -483,9 +490,9 @@ export default function PayeCalculator() {
             </div>
           </div>
         ) : (
-          <div className="grid items-start gap-5 lg:grid-cols-[0.88fr_1.12fr]">
-            <div className="panel p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-[0.88fr_1.12fr]">
+            <div className="panel p-4 sm:p-6">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="text-base font-bold tracking-tight text-slate-950">
                   {engagementType === "contract"
                     ? "Monthly contract pay details"
@@ -493,13 +500,17 @@ export default function PayeCalculator() {
                       ? "Monthly part-time pay details"
                       : "Monthly pay details"}
                 </h2>
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick gross salary presets">
+                <div
+                  className="grid grid-cols-5 gap-1.5 sm:flex sm:flex-wrap"
+                  role="group"
+                  aria-label="Quick gross salary presets"
+                >
                   {SALARY_PRESETS.map((preset) => (
                     <button
                       key={preset.value}
                       type="button"
                       onClick={() => setGrossPay(preset.value)}
-                      className={`rounded-lg px-2.5 py-1 font-mono text-xs font-semibold transition-colors ${
+                      className={`min-h-9 rounded-lg px-2 py-1.5 font-mono text-xs font-semibold transition-colors sm:min-h-8 sm:px-2.5 sm:py-1 ${
                         grossPay === preset.value
                           ? "bg-slate-950 text-white"
                           : "border border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white hover:text-slate-950"
@@ -626,8 +637,8 @@ export default function PayeCalculator() {
               </div>
             </div>
 
-            <div className="space-y-4 lg:sticky lg:top-20">
-              <div className="panel p-5 sm:p-6">
+            <div id="paye-results" className="scroll-mt-20 space-y-4 lg:sticky lg:top-20">
+              <div className="panel p-4 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-base font-bold tracking-tight text-slate-950">Estimated monthly result</h2>
                   <span className="rounded-full border border-cyan-200/80 bg-cyan-50 px-3 py-1 font-mono text-xs font-semibold text-cyan-900 tabular-nums">
@@ -637,11 +648,20 @@ export default function PayeCalculator() {
                   </span>
                 </div>
 
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <Metric label="Net take-home pay" value={currencyFormatter.format(payrollResult.netPay)} emphasis />
+                <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
+                  <Metric
+                    label="Net take-home pay"
+                    value={currencyFormatter.format(payrollResult.netPay)}
+                    emphasis
+                    fullWidthOnMobile
+                  />
                   <Metric label="PAYE payable" value={currencyFormatter.format(payrollResult.paye)} />
-                  <Metric label="Taxable pay" value={currencyFormatter.format(payrollResult.taxablePay)} />
                   <Metric label="Total deductions" value={currencyFormatter.format(payrollResult.totalDeductions)} />
+                  <Metric
+                    label="Taxable pay"
+                    value={currencyFormatter.format(payrollResult.taxablePay)}
+                    fullWidthOnMobile
+                  />
                 </div>
 
                 {payrollResult.pensionablePay > 0 && (
@@ -732,6 +752,41 @@ export default function PayeCalculator() {
           </div>
         )}
       </div>
+
+      {/* Mobile sticky live summary bar */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200/90 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-8px_24px_-12px_rgba(15,23,42,0.18)] backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              {engagementType === "consultancy" ? "Net payout" : "Net take-home"}
+            </p>
+            <p className="truncate font-mono text-lg font-bold text-slate-950 tabular-nums">
+              {currencyFormatter.format(
+                engagementType === "consultancy" ? consultancyResult.netFeeAfterWht : payrollResult.netPay,
+              )}
+            </p>
+          </div>
+
+          <div className="hidden text-right xs:block sm:block">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              {engagementType === "consultancy" ? "Withholding tax" : "PAYE payable"}
+            </p>
+            <p className="font-mono text-sm font-semibold text-cyan-800 tabular-nums">
+              {currencyFormatter.format(
+                engagementType === "consultancy" ? consultancyResult.withholdingTax : payrollResult.paye,
+              )}
+            </p>
+          </div>
+
+          <a
+            href="#paye-results"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white active:bg-slate-800"
+          >
+            <span>Breakdown</span>
+            <ArrowDown size={14} aria-hidden />
+          </a>
+        </div>
+      </div>
     </section>
   );
 }
@@ -803,7 +858,7 @@ function NumberField({ label, value, onChange }: { label: string; value: number;
             setDraft(raw);
             onChange(raw.trim() === "" ? 0 : sanitizeAmount(Number(raw)));
           }}
-          className="min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-sm text-slate-950 tabular-nums placeholder:text-slate-400 focus:ring-0 focus:ring-offset-0"
+          className="min-h-11 min-w-0 flex-1 bg-transparent px-3 py-2 font-mono text-base text-slate-950 tabular-nums placeholder:text-slate-400 focus:ring-0 focus:ring-offset-0 sm:min-h-10 sm:text-sm"
         />
       </div>
     </label>
@@ -817,7 +872,7 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
+      className={`flex min-h-11 items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
         checked
           ? "border-cyan-200 bg-cyan-50/60 text-slate-900"
           : "border-slate-200 bg-slate-50/70 text-slate-600 hover:border-slate-300"
@@ -840,28 +895,44 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   );
 }
 
-function Metric({ label, value, emphasis = false }: { label: string; value: string; emphasis?: boolean }) {
+function Metric({
+  label,
+  value,
+  emphasis = false,
+  fullWidthOnMobile = false,
+}: {
+  label: string;
+  value: string;
+  emphasis?: boolean;
+  fullWidthOnMobile?: boolean;
+}) {
   return (
     <div
-      className={`rounded-xl border p-4 ${
+      className={`rounded-xl border p-3.5 sm:p-4 ${fullWidthOnMobile ? "col-span-2 sm:col-span-1" : ""} ${
         emphasis
           ? "border-slate-900 bg-gradient-to-br from-slate-950 via-slate-900 to-cyan-950 text-white shadow-sm"
           : "border-slate-200/80 bg-slate-50/80 text-slate-950"
       }`}
     >
-      <p className={`text-xs font-medium uppercase tracking-wider ${emphasis ? "text-cyan-200/90" : "text-slate-500"}`}>
+      <p
+        className={`text-[11px] font-medium uppercase tracking-wider sm:text-xs ${
+          emphasis ? "text-cyan-200/90" : "text-slate-500"
+        }`}
+      >
         {label}
       </p>
-      <p className="mt-1.5 font-mono text-xl font-bold tracking-tight tabular-nums">{value}</p>
+      <p className="mt-1 font-mono text-lg font-bold tracking-tight tabular-nums sm:mt-1.5 sm:text-xl">{value}</p>
     </div>
   );
 }
 
 function Row({ label, value }: { label: string; value: number }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2 text-sm">
+    <div className="flex items-center justify-between gap-3 py-2 text-xs sm:gap-4 sm:text-sm">
       <span className="text-slate-600">{label}</span>
-      <span className="font-mono font-semibold text-slate-950 tabular-nums">{currencyFormatter.format(value)}</span>
+      <span className="shrink-0 font-mono font-semibold text-slate-950 tabular-nums">
+        {currencyFormatter.format(value)}
+      </span>
     </div>
   );
 }

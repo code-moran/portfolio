@@ -61,11 +61,43 @@ const faqs = [
   },
 ];
 
+const engagementSummaryTable = [
+  {
+    type: "Permanent & Fixed-Term Contract",
+    taxRule: "Progressive PAYE (10%–35%) minus KSh 2,400 personal relief",
+    statutory: "NSSF Year 4 (6%), SHIF (2.75%, min KSh 300), Housing Levy (1.5%)",
+  },
+  {
+    type: "Part-Time (Secondary Employer)",
+    taxRule: "Flat 30% or 35% marginal rate, no duplicate personal relief",
+    statutory: "NSSF, SHIF, and Housing Levy on employment earnings",
+  },
+  {
+    type: "Resident Consultancy / Freelance",
+    taxRule: "5% Withholding Tax on fees ≥ KSh 24,000/month (non-final advance tax)",
+    statutory: "Self-remitted SHIF (2.75%) & annual income tax reconciliation",
+  },
+  {
+    type: "Non-Resident Consultancy",
+    taxRule: "20% Withholding Tax (final tax, subject to applicable DTA)",
+    statutory: "Remitted by Kenyan client within 5 working days",
+  },
+];
+
 export default function PayeCalculatorPage() {
   const jsonLd = buildWebApplicationJsonLd({
     name: pageTitle,
     description: pageDescription,
     path: pagePath,
+    dateModified: "2026-12-21",
+    featureList: [
+      "2026 Kenya KRA progressive monthly PAYE tax bands (10%–35%)",
+      "NSSF Act 2013 Year 4 Tier I (KSh 9,000) & Tier II (KSh 108,000) limits",
+      "SHIF (2.75%, min KSh 300) and Affordable Housing Levy (1.5%) allowable deductions",
+      "Pension (KSh 30,000), Mortgage Interest (KSh 30,000), and PRMF (KSh 15,000) caps",
+      "Persons with Disabilities (PWD) KSh 150,000/month tax exemption",
+      "Permanent, fixed-term contract, part-time secondary (30%/35%), and consultancy WHT (5%/20%) modes",
+    ],
     faqs,
   });
 
@@ -154,6 +186,37 @@ export default function PayeCalculatorPage() {
                   </Link>
                   .
                 </p>
+              </div>
+            </div>
+
+            <div className="panel p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold text-slate-950">
+                  2026 Kenya tax rules by employment &amp; engagement type
+                </h2>
+                <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-mono text-xs text-slate-600">
+                  Updated: Dec 2026
+                </span>
+              </div>
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-500">
+                      <th className="py-2 pr-4 font-semibold">Engagement type</th>
+                      <th className="py-2 pr-4 font-semibold">Income tax / WHT rule</th>
+                      <th className="py-2 font-semibold">Statutory deductions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200 text-slate-700">
+                    {engagementSummaryTable.map((row) => (
+                      <tr key={row.type}>
+                        <td className="py-2.5 pr-4 font-semibold text-slate-950">{row.type}</td>
+                        <td className="py-2.5 pr-4">{row.taxRule}</td>
+                        <td className="py-2.5">{row.statutory}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
 
