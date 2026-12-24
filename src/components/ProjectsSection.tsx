@@ -4,6 +4,7 @@ import { ArrowRight, Calendar, ExternalLink, Github, Tag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { getOptimizedImageUrl } from "@/lib/cloudinary";
 import { getProjectSlug, isRealProjectUrl } from "@/lib/projects";
 import type { ProjectContent, ProjectsSectionContent } from "@/types/portfolio";
 
@@ -78,7 +79,7 @@ export default function ProjectsSection({
                     className="relative block h-64 overflow-hidden border-b border-slate-200/80 bg-slate-100"
                   >
                     <Image
-                      src={project.image ?? "/project3.jpg"}
+                      src={getOptimizedImageUrl(project.image ?? "/project3.jpg", { width: 1000 })}
                       alt={project.title}
                       fill
                       sizes="(max-width: 1024px) 100vw, 50vw"

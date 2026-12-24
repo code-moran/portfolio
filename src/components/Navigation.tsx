@@ -9,6 +9,7 @@ import type { ProfileContent } from "@/types/portfolio";
 const navItems = [
   { name: "About", href: "/#about" },
   { name: "Projects", href: "/#projects" },
+  { name: "Blog", href: "/blog" },
   { name: "Utilities", href: "/utilities" },
   { name: "Contact", href: "/#contact" },
 ];
@@ -152,7 +153,10 @@ export default function Navigation({ profile }: { profile: ProfileContent }) {
 
         <nav aria-label="Primary" className="hidden items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50/80 p-1 md:flex">
           {navItems.map((item) => {
-            const isActive = activePath === item.href || (item.href === "/utilities" && pathname.startsWith("/utilities"));
+            const isActive =
+              activePath === item.href ||
+              (item.href === "/utilities" && pathname.startsWith("/utilities")) ||
+              (item.href === "/blog" && pathname.startsWith("/blog"));
             return (
               <Link
                 key={item.name}

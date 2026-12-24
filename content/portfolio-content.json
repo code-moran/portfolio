@@ -1,7 +1,7 @@
 {
   "hero": {
-    "body": "Systems Development Consultant and Full-Stack Software Engineer based in Nairobi, Kenya — partnering with local and global remote teams to build fast, maintainable web platforms, mobile apps, and data products.",
-    "image": "/workspace.jpg",
+    "body": "I help organizations design and build web platforms, mobile products, data tools, and operational systems that are easy to use and easier to maintain.",
+    "image": "https://res.cloudinary.com/v1a5lggu/image/upload/f_auto,q_auto:good,dpr_auto,c_limit,w_1600/v1798144947/portfolio/hero/ftqnedwjxmsu3tmc9djn.png",
     "stats": [
       {
         "label": "Projects",
@@ -16,9 +16,9 @@
         "value": "20+"
       }
     ],
-    "kicker": "Systems Development Consultant · Nairobi & Remote Worldwide",
-    "headline": "Full-stack web, mobile, and data systems built for clarity, speed, and scale.",
-    "imageAlt": "Titus Njiru developer workspace for full-stack web and mobile systems development",
+    "kicker": "Systems Development Consultant",
+    "headline": "Practical software for teams that need clarity, speed, and reliability.",
+    "imageAlt": "A clean developer workspace",
     "primaryCta": "View work",
     "secondaryCta": "Start a conversation"
   },
@@ -26,20 +26,19 @@
     "url": "https://titusnjiru.dev",
     "name": "Titus Njiru",
     "image": "/workspace.jpg",
-    "title": "Titus Njiru | Systems Development Consultant & Full-Stack Engineer",
+    "title": "Titus Njiru | Systems Development Consultant",
     "keywords": [
       "Titus Njiru",
       "Systems Development Consultant",
-      "Full-Stack Software Engineer",
-      "Web and Mobile App Developer",
-      "Next.js Developer Kenya",
-      "Nairobi Software Consultant",
-      "Remote Full-Stack Developer"
+      "Full Stack Developer",
+      "Next.js Developer",
+      "React Developer",
+      "Nairobi Software Consultant"
     ],
-    "description": "Titus Njiru is a Systems Development Consultant and Full-Stack Software Engineer in Nairobi, Kenya building web, mobile, and data products for local and global remote teams."
+    "description": "Systems Development Consultant building reliable web, mobile, and data products for teams and organizations."
   },
   "about": {
-    "body": "I work with startups, SMEs, and enterprise teams in Kenya and remotely worldwide to turn operational needs into stable digital products. My background spans full-stack engineering, data science, mobile apps, and UI/UX design — bridging strategy and delivery without losing sight of the user.",
+    "body": "I work with teams to turn operational needs into stable digital products. My background spans full-stack development, data science, mobile apps, and design, which helps me bridge strategy and delivery without losing sight of the user.",
     "kicker": "About",
     "skills": [
       {
@@ -98,7 +97,7 @@
         "category": "CMS & Platforms"
       }
     ],
-    "headline": "Experienced across product, full-stack engineering, and implementation.",
+    "headline": "Experienced across product, engineering, and implementation.",
     "services": [
       "Full-stack web development",
       "Mobile app development",
@@ -112,16 +111,171 @@
     "servicesTitle": "Core Services",
     "skillsHeadline": "A practical toolkit for building and shipping.",
     "workParagraphs": [
-      "I focus on clear requirements, sensible architecture, and interfaces that make everyday tasks faster. The goal is software that remains understandable and maintainable long after launch.",
-      "My consulting work covers product scoping, system architecture, full-stack implementation, payment and third-party integrations, performance tuning, and mentoring internal engineering teams."
+      "I focus on clear requirements, sensible architecture, and interfaces that make everyday tasks faster. The goal is software that remains understandable after launch.",
+      "My consulting work often includes product scoping, system design, implementation, integrations, performance tuning, and mentoring internal teams."
     ]
   },
+  "posts": [
+    {
+      "id": "post_my1z1f97",
+      "slug": "vibe-coding",
+      "tags": [],
+      "title": "Vibe Coding",
+      "blocks": [
+        {
+          "id": "blk_my1z1f99_1w49h",
+          "text": "Vibing with code is an art that combines technical skills with a creative mindset. Here are some tips to help you code like a pro while enjoying the process:",
+          "type": "paragraph"
+        },
+        {
+          "id": "blk_my1z56ch_gxd14",
+          "type": "list",
+          "items": [
+            "**Set the Mood:** Create a comfortable workspace with good lighting and minimal distractions. Play music that inspires you or helps you focus.",
+            "**Choose the Right Tools: **Use an Integrated Development Environment (IDE) or text editor that suits your style. Customize it with themes and plugins that enhance your workflow.",
+            "**Understand the Basics:** Master the fundamentals of programming languages you use. This knowledge will give you the confidence to tackle more complex problems.",
+            "**Break It Down:** When faced with a challenging project, break it into smaller, manageable tasks. This approach makes coding less overwhelming and allows for a sense of accomplishment as you complete each part.",
+            "**Stay Curious:** Keep learning new languages, frameworks, and technologies. Explore online courses, tutorials, and coding challenges to expand your skill set.",
+            "**Collaborate and Share:** Engage with other developers through forums, coding groups, or open-source projects. Sharing ideas and solutions can spark creativity and improve your coding skills.",
+            "**Practice Mindfulness:** Take breaks to clear your mind. Step away from the screen, stretch, or meditate. A refreshed mind can lead to better problem-solving.",
+            "**Embrace Mistakes:** Don’t fear errors; they are part of the learning process. Debugging can be frustrating, but it’s also an opportunity to deepen your understanding.",
+            "**Document Your Journey:** Keep a coding journal or blog to track your progress, challenges, and solutions. Reflecting on your experiences can provide insights and inspire future projects.",
+            "**Have Fun: **Remember to enjoy the process. Experiment with personal projects that excite you, and don’t hesitate to express your **creativity through code.**"
+          ],
+          "ordered": true
+        },
+        {
+          "id": "blk_my204qm3_mklzd",
+          "text": "By incorporating these practices, you can enhance your coding experience and vibe like a true professional. Happy coding!",
+          "type": "paragraph"
+        }
+      ],
+      "status": "published",
+      "excerpt": "How to Vibe Code Like a Pro.",
+      "category": "Engineering",
+      "subtitle": "How to Vibe Code Like a Pro.",
+      "updatedAt": "2026-12-24T20:27:32.565Z",
+      "coverImage": "",
+      "publishedAt": "2026-12-24T19:45:28.699Z"
+    },
+    {
+      "id": "post_kenya_paye_2026",
+      "slug": "understanding-kenya-paye-nssf-year-4-and-shif-2026",
+      "tags": [
+        "Kenya PAYE",
+        "NSSF",
+        "SHIF",
+        "Payroll"
+      ],
+      "title": "Understanding Kenya PAYE, NSSF Year 4, and SHIF in 2026",
+      "blocks": [
+        {
+          "id": "b1",
+          "text": "Payroll calculations in Kenya changed significantly after the **Tax Laws (Amendment) Act, 2024** and the **NSSF Act 2013 Year 4** rollout in February 2026. If you are negotiating a salary, running payroll, or invoicing as a consultant, knowing the exact order of deductions makes a big difference.",
+          "type": "paragraph"
+        },
+        {
+          "id": "b2",
+          "text": "What counts as an allowable pre-tax deduction?",
+          "type": "heading"
+        },
+        {
+          "id": "b3",
+          "text": "Before progressive PAYE bands (10% to 35%) are applied, statutory deductions now reduce your taxable income directly rather than acting as small tax reliefs:",
+          "type": "paragraph"
+        },
+        {
+          "id": "b4",
+          "type": "list",
+          "items": [
+            "NSSF Year 4: 6% of pensionable pay (Tier I up to KSh 9,000; Tier II up to KSh 108,000 — max KSh 6,480/month).",
+            "SHIF: 2.75% of gross monthly salary (minimum KSh 300, no upper cap).",
+            "Affordable Housing Levy: 1.5% employee deduction, matched by 1.5% from the employer.",
+            "Pension contributions (up to KSh 30,000/mo), Mortgage interest (up to KSh 30,000/mo), and PRMF (up to KSh 15,000/mo)."
+          ]
+        },
+        {
+          "id": "b5",
+          "text": "Always distinguish between fixed-term contract payroll (standard PAYE) and independent consultancy invoices (5% resident withholding tax on fees of KSh 24,000 or more).",
+          "type": "quote",
+          "attribution": "Kenya Payroll Engineering Notes"
+        },
+        {
+          "id": "b6",
+          "text": "You can test your own gross salary, contract offer, or consultancy invoice interactively using the [Kenya PAYE & Consultancy Tax Calculator](/utilities/paye-calculator).",
+          "type": "paragraph"
+        },
+        {
+          "id": "blk_my1xvn0w_2yu8t",
+          "url": "",
+          "type": "image",
+          "caption": ""
+        }
+      ],
+      "status": "published",
+      "excerpt": "A clear, practical guide to Kenya's 2026 monthly PAYE bands, NSSF Year 4 Tier I & II limits, SHIF (2.75%), Affordable Housing Levy, and consultancy withholding tax.",
+      "category": "Kenya Finance",
+      "subtitle": "A practical breakdown of how modern Kenyan payslips are calculated after the Tax Laws (Amendment) Act, 2024.",
+      "updatedAt": "2026-12-24T19:26:10.454Z",
+      "coverImage": "https://res.cloudinary.com/v1a5lggu/image/upload/f_auto,q_auto:good,dpr_auto,c_limit,w_1600/v1798140332/portfolio/blog/vsvaxkcjmyvqgkcb1kpl.png",
+      "publishedAt": "2026-12-20T09:00:00.000Z"
+    },
+    {
+      "id": "post_maintainable_systems",
+      "slug": "designing-maintainable-web-systems-for-growing-teams",
+      "tags": [
+        "Architecture",
+        "Next.js",
+        "TypeScript",
+        "Systems Design"
+      ],
+      "title": "Designing Maintainable Web Systems for Growing Teams",
+      "blocks": [
+        {
+          "id": "m1",
+          "text": "Most software projects do not fail in week one. They slow down six months after launch when requirements evolve, original engineers move on, and nobody is quite sure which side effect a small change might trigger.",
+          "type": "paragraph"
+        },
+        {
+          "id": "m2",
+          "text": "Start with clean domain boundaries",
+          "type": "heading"
+        },
+        {
+          "id": "m3",
+          "text": "Before reaching for microservices or complex state managers, invest in a clear relational schema, strict TypeScript types, and small server-first modules. A well-structured modular monolith in **Next.js + PostgreSQL** handles far more scale than most teams ever need.",
+          "type": "paragraph"
+        },
+        {
+          "id": "m4",
+          "code": "export async function getPortfolioContent() {\n  \"use cache\";\n  cacheTag(\"portfolio-content\");\n  cacheLife(\"hours\");\n  return loadFromDbOrFallback();\n}",
+          "type": "code",
+          "language": "typescript"
+        },
+        {
+          "id": "m5",
+          "type": "divider"
+        },
+        {
+          "id": "m6",
+          "text": "Good architecture is quiet: it makes everyday features easy to build, performance predictable, and onboarding fast.",
+          "type": "paragraph"
+        }
+      ],
+      "status": "published",
+      "excerpt": "Lessons from delivering 50+ web, mobile, and data projects: how to structure full-stack applications so teams can ship confidently years after launch.",
+      "category": "Engineering",
+      "subtitle": "Why clarity in data modeling, caching, and deployment pipelines beats chasing hype.",
+      "updatedAt": "2026-12-12T09:00:00.000Z",
+      "publishedAt": "2026-12-12T09:00:00.000Z"
+    }
+  ],
   "footer": {
-    "summary": "Systems Development Consultant & Full-Stack Software Engineer in Nairobi, Kenya — building maintainable web, mobile, and data software for local and global remote teams.",
+    "summary": "Systems Development Consultant building useful, maintainable software for teams and organizations.",
     "copyright": "© 2026 Titus Njiru. All rights reserved."
   },
   "contact": {
-    "body": "Available for consulting, product builds, and technical advisory in Nairobi, Kenya and remotely worldwide. Send a short brief with your goals, constraints, and timeline.",
+    "body": "Send a short brief, ask about availability, or reach out directly. I respond best to clear goals, constraints, and timelines.",
     "kicker": "Contact",
     "headline": "Let's talk through the system you want to build."
   },
@@ -136,26 +290,34 @@
   },
   "projects": [
     {
-      "id": 1,
-      "slug": "e-commerce-platform",
-      "date": "2024",
-      "live": "",
-      "image": "/project1.png",
-      "title": "E-Commerce Platform",
+      "id": 7,
+      "date": "2026",
+      "live": "https://www.dukaio.co.ke",
+      "role": "Lead Full Stack Developer",
+      "slug": "dukaio",
+      "title": "Dukaio",
+      "client": "Kenyan SME Merchants",
       "github": "",
       "category": "Full Stack",
+      "duration": "6 months",
       "featured": true,
-      "role": "Lead Full-Stack Engineer",
-      "client": "Multi-Channel Retail Brand",
-      "duration": "4 months",
-      "description": "A full-stack commerce platform with role-based authentication, card & mobile payments, real-time inventory management, and an operations admin workspace.",
-      "challenge": "The client was managing online orders, warehouse stock, and payment reconciliation across disconnected spreadsheets and legacy storefront plugins, causing overselling and slow checkout speeds on mobile connections.",
-      "solution": "Architected a unified React and Node.js commerce application backed by PostgreSQL with transactional inventory locking, Stripe payment webhooks, automated order notifications, and a dedicated operations dashboard hosted on AWS.",
-      "impact": [
-        "Eliminated stock overselling via atomic PostgreSQL inventory reservation at checkout",
-        "Streamlined order fulfillment and refund workflows inside a single admin console",
-        "Improved mobile checkout responsiveness and page load times for low-bandwidth users"
-      ],
+      "challenge": "The problems solved are manual stock tracking, fast POS, customer ledger and debtors and supplier inwards. ",
+      "description": "Kenyan SME merchant operating System.",
+      "technologies": [
+        "Next.js",
+        "TypeScript"
+      ]
+    },
+    {
+      "id": 1,
+      "date": "2024",
+      "live": "#",
+      "image": "/project1.png",
+      "title": "E-Commerce Platform",
+      "github": "#",
+      "category": "Full Stack",
+      "featured": true,
+      "description": "A full-stack commerce platform with authentication, payments, inventory management, and an admin workspace.",
       "technologies": [
         "React",
         "Node.js",
@@ -166,25 +328,14 @@
     },
     {
       "id": 2,
-      "slug": "task-management-app",
       "date": "2024",
-      "live": "",
+      "live": "#",
       "image": "/project2.jpg",
       "title": "Task Management App",
-      "github": "",
+      "github": "#",
       "category": "Web App",
-      "featured": true,
-      "role": "Systems Architect & Full-Stack Developer",
-      "client": "Distributed Operations Team",
-      "duration": "3 months",
-      "description": "A collaborative task and workflow system for distributed teams with real-time updates, role permissions, structured approvals, and shared project visibility.",
-      "challenge": "Cross-functional teams struggled with scattered status updates across chat threads and email, making it difficult to track blockers, handoffs, and weekly delivery milestones.",
-      "solution": "Built a Next.js and TypeScript web application powered by Prisma and Socket.io for instant board synchronization, granular workspace permissions, activity audit trails, and filterable sprint views.",
-      "impact": [
-        "Real-time task state updates across distributed team members with sub-second sync",
-        "Centralized project handoffs, due-date tracking, and accountability in one workspace",
-        "Reduced weekly status-meeting overhead through live executive progress summaries"
-      ],
+      "featured": false,
+      "description": "A collaborative task system for teams with realtime updates, structured workflows, and shared project visibility.",
       "technologies": [
         "Next.js",
         "TypeScript",
@@ -194,24 +345,13 @@
     },
     {
       "id": 3,
-      "slug": "mobile-fitness-app",
       "date": "2023",
-      "live": "",
+      "live": "#",
       "title": "Mobile Fitness App",
-      "github": "",
+      "github": "#",
       "category": "Mobile",
       "featured": false,
-      "role": "Mobile Application Developer",
-      "client": "Health & Wellness Studio",
-      "duration": "3 months",
-      "description": "A cross-platform iOS and Android app for structured workout plans, progress tracking, habit reminders, and member engagement.",
-      "challenge": "Members dropped off after the first month because training programs were shared as static PDFs with no progress tracking, session reminders, or coach feedback loop.",
-      "solution": "Developed a cross-platform React Native and Expo mobile application backed by Firebase Auth and Firestore, featuring offline-first workout logging, Redux state persistence, and push notification reminders.",
-      "impact": [
-        "Delivered a single codebase supporting both Android and iOS devices",
-        "Enabled offline workout logging with automatic cloud sync once reconnected",
-        "Increased recurring weekly session completion through structured progress charts"
-      ],
+      "description": "A cross-platform app for workout plans, progress tracking, and member engagement.",
       "technologies": [
         "React Native",
         "Firebase",
@@ -221,24 +361,13 @@
     },
     {
       "id": 4,
-      "slug": "analytics-dashboard",
       "date": "2023",
-      "live": "",
+      "live": "#",
       "title": "Analytics Dashboard",
-      "github": "",
+      "github": "#",
       "category": "Data Science",
       "featured": false,
-      "role": "Data & Full-Stack Consultant",
-      "client": "Operations & Finance Team",
-      "duration": "2.5 months",
-      "description": "A business intelligence dashboard with demand forecasting, interactive visual reports, and practical operating KPIs for decision-makers.",
-      "challenge": "Leadership waited days for manual Excel compilations every month, delaying inventory and revenue decisions and leaving anomalies undetected until quarter-end.",
-      "solution": "Designed a Python data pipeline and forecasting model paired with an interactive Vue.js and D3.js reporting interface supporting drill-down filters, trend projections, and exportable executive summaries.",
-      "impact": [
-        "Replaced manual monthly spreadsheet reporting with automated live KPI views",
-        "Surfaced seasonal demand trends early using predictive forecasting models",
-        "Empowered non-technical managers to slice regional performance in seconds"
-      ],
+      "description": "A business intelligence dashboard with forecasting, visual reports, and practical operating metrics.",
       "technologies": [
         "Vue.js",
         "Python",
@@ -248,24 +377,13 @@
     },
     {
       "id": 5,
-      "slug": "real-estate-platform",
       "date": "2023",
-      "live": "",
+      "live": "#",
       "title": "Real Estate Platform",
-      "github": "",
+      "github": "#",
       "category": "Web Platform",
       "featured": false,
-      "role": "Full-Stack Web Developer",
-      "client": "Property Marketplace",
-      "duration": "4 months",
-      "description": "A property discovery platform with interactive map search, rich listing filters, virtual tour embeds, and buyer financing estimators.",
-      "challenge": "Prospective buyers faced slow, cluttered listing directories with poor location filtering and no way to estimate monthly affordability while browsing neighborhoods.",
-      "solution": "Built a React and GraphQL web platform backed by MongoDB and Mapbox, delivering fast geospatial boundary searches, saved searches, agent inquiry routing, and built-in affordability calculators.",
-      "impact": [
-        "Interactive Mapbox neighborhood search with instant price, bedroom, and amenity filtering",
-        "Reduced API over-fetching on listing pages using typed GraphQL queries",
-        "Improved lead quality by pairing property listings with upfront finance estimation"
-      ],
+      "description": "A property listing platform with search, virtual tours, and finance tools for buyers.",
       "technologies": [
         "React",
         "GraphQL",
@@ -275,24 +393,13 @@
     },
     {
       "id": 6,
-      "slug": "blockchain-voting-system",
       "date": "2022",
-      "live": "",
+      "live": "#",
       "title": "Blockchain Voting System",
-      "github": "",
+      "github": "#",
       "category": "Blockchain",
       "featured": false,
-      "role": "Smart Contract & Frontend Engineer",
-      "client": "Governance Research Prototype",
-      "duration": "2 months",
-      "description": "A verifiable voting prototype focused on transparency, auditability, duplicate-vote prevention, and immutable tally records.",
-      "challenge": "Organizational elections frequently suffer from low trust in opaque manual tallying and difficulty independently auditing final vote counts without exposing voter choices.",
-      "solution": "Implemented Solidity smart contracts on Ethereum with voter eligibility verification, single-vote enforcement, and a React + Web3.js interface displaying real-time verifiable election tallies.",
-      "impact": [
-        "Enforced cryptographic one-voter-one-ballot rules on-chain",
-        "Provided transparent, independently auditable tally verification in real time",
-        "Demonstrated end-to-end decentralized governance workflow from registration to results"
-      ],
+      "description": "A secure voting prototype focused on transparency, auditability, and immutable records.",
       "technologies": [
         "Solidity",
         "Web3.js",
@@ -302,7 +409,7 @@
     }
   ],
   "projectsSection": {
-    "body": "A sample of production systems, web platforms, mobile apps, and data dashboards across industries. Click any project to read the challenge, architecture, and outcomes.",
+    "body": "A sample of systems, apps, and dashboards across product categories. The emphasis is on practical workflows, readable interfaces, and reliable delivery.",
     "kicker": "Selected Work",
     "headline": "Projects with clear outcomes and maintainable foundations."
   }

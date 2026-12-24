@@ -23,10 +23,33 @@ export default function AboutSection({ about }: { about: AboutContent }) {
   return (
     <section id="about" className="section-padding bg-slate-50">
       <div className="mx-auto max-w-7xl">
-        <div className="max-w-3xl">
-          <p className="section-kicker">{about.kicker}</p>
-          <h2 className="section-title">{about.headline}</h2>
-          <p className="section-copy">{about.body}</p>
+        <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+          <div>
+            <p className="section-kicker">{about.kicker}</p>
+            <h2 className="section-title">{about.headline}</h2>
+            <p className="section-copy">{about.body}</p>
+          </div>
+
+          <div className="panel p-5 sm:p-6">
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-xl border border-cyan-200/80 bg-cyan-50 p-2 text-cyan-800">
+                <Building2 size={17} aria-hidden />
+              </span>
+              <div>
+                <h3 className="text-sm font-bold text-slate-950">Industries &amp; Delivery Track Record</h3>
+                <p className="text-xs text-slate-500">
+                  50+ engagements across 20+ teams in Kenya &amp; remotely worldwide.
+                </p>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {INDUSTRIES_SERVED.map((industry) => (
+                <span key={industry} className="pill">
+                  {industry}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
@@ -52,29 +75,6 @@ export default function AboutSection({ about }: { about: AboutContent }) {
                 </li>
               ))}
             </ul>
-          </div>
-        </div>
-
-        <div className="panel mt-6 p-5 sm:p-6">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="rounded-xl border border-cyan-200/80 bg-cyan-50 p-2 text-cyan-800">
-                <Building2 size={17} aria-hidden />
-              </span>
-              <div>
-                <h3 className="text-sm font-bold text-slate-950">Industries &amp; Delivery Track Record</h3>
-                <p className="text-xs text-slate-500">
-                  50+ web, mobile, and data engagements delivered across 20+ teams in Kenya and remotely worldwide.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {INDUSTRIES_SERVED.map((industry) => (
-                <span key={industry} className="pill">
-                  {industry}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
 

@@ -6,6 +6,7 @@ import {
   Code2,
   Download,
   ExternalLink,
+  FileText,
   FolderKanban,
   Globe,
   LayoutDashboard,
@@ -26,16 +27,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { HeroStat, PortfolioContent } from "@/types/portfolio";
 import AboutSkillsEditor from "@/components/admin/AboutSkillsEditor";
 import { SectionCard, TagInput, TextAreaField, TextField } from "@/components/admin/AdminFields";
+import BlogManager from "@/components/admin/BlogManager";
 import { ConfirmDialog } from "@/components/admin/CrudPrimitives";
+import ImageUploadField from "@/components/admin/ImageUploadField";
 import ProjectsEditor from "@/components/admin/ProjectsEditor";
 
 type Status = "idle" | "loading" | "saving" | "saved" | "error";
-type TabId = "overview" | "hero" | "projects" | "about" | "profile" | "seo" | "backup";
+type TabId = "overview" | "hero" | "projects" | "blog" | "about" | "profile" | "seo" | "backup";
 
 const NAV_TABS: Array<{ id: TabId; label: string; icon: typeof LayoutDashboard }> = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "hero", label: "Hero & Stats", icon: Sparkles },
   { id: "projects", label: "Projects", icon: FolderKanban },
+  { id: "blog", label: "Blog", icon: FileText },
   { id: "about", label: "About & Skills", icon: Wrench },
   { id: "profile", label: "Profile & Contact", icon: User },
   { id: "seo", label: "SEO & GEO", icon: Globe },
@@ -340,6 +344,15 @@ export default function AdminPanel() {
                         {content.projects.length}
                       </span>
                     )}
+                    {id === "blog" && (
+                      <span
+                        className={`rounded-full px-2 py-0.5 font-mono text-[11px] ${
+                          active ? "bg-white/15 text-cyan-200" : "bg-slate-100 text-slate-600"
+                        }`}
+                      >
+                        {(content.posts ?? []).length}
+                      </span>
+                    )}
                     {id === "seo" && (
                       <span
                         className={`rounded-full px-2 py-0.5 font-mono text-[11px] ${
@@ -548,9 +561,9 @@ export default function AdminPanel() {
                 <SectionCard title="Quick Actions" description="Jump directly to key CMS sections or live endpoints.">
                   <div className="grid gap-2 sm:grid-cols-2">
                     {[
+                      { label: "Write a blog post", tab: "blog" as TabId },
                       { label: "Manage projects", tab: "projects" as TabId },
                       { label: "Edit hero & stats", tab: "hero" as TabId },
-                      { label: "Update skills", tab: "about" as TabId },
                       { label: "Tune SEO & GEO", tab: "seo" as TabId },
                     ].map((item) => (
                       <button
@@ -571,6 +584,7 @@ export default function AdminPanel() {
                     <div className="mt-2 flex flex-wrap gap-2">
                       {[
                         { label: "Homepage", href: "/" },
+                        { label: "Blog", href: "/blog" },
                         { label: "Utilities", href: "/utilities" },
                         { label: "sitemap.xml", href: "/sitemap.xml" },
                         { label: "robots.txt", href: "/robots.txt" },
@@ -625,17 +639,18 @@ export default function AdminPanel() {
                     value={content.hero.secondaryCta}
                     onChange={(value) => setContent({ ...content, hero: { ...content.hero, secondaryCta: value } })}
                   />
-                  <TextField
-                    label="Hero image path"
-                    value={content.hero.image}
-                    onChange={(value) => setContent({ ...content, hero: { ...content.hero, image: value } })}
-                  />
-                  <TextField
-                    label="Hero image alt text"
-                    value={content.hero.imageAlt}
-                    onChange={(value) => setContent({ ...content, hero: { ...content.hero, imageAlt: value } })}
-                  />
                 </div>
+                <ImageUploadField
+                  label="Hero workspace / portrait image"
+                  value={content.hero.image}
+                  folder="hero"
+                  onChange={(value) => setContent({ ...content, hero: { ...content.hero, image: value } })}
+                />
+                <TextField
+                  label="Hero image alt text"
+                  value={content.hero.imageAlt}
+                  onChange={(value) => setContent({ ...content, hero: { ...content.hero, imageAlt: value } })}
+                />
               </SectionCard>
 
               <SectionCard
@@ -693,6 +708,14 @@ export default function AdminPanel() {
               projects={content.projects}
               onSectionChange={(projectsSection) => setContent({ ...content, projectsSection })}
               onProjectsChange={(projects) => setContent({ ...content, projects })}
+            />
+          )}
+
+          {activeTab === "blog" && (
+            <BlogManager
+              posts={content.posts ?? []}
+              authorName={content.profile.name}
+              onChange={(posts) => setContent({ ...content, posts })}
             />
           )}
 
@@ -816,9 +839,10 @@ export default function AdminPanel() {
                   counter={{ current: seoMetrics.descLen, max: 160 }}
                   onChange={(value) => setContent({ ...content, site: { ...content.site, description: value } })}
                 />
-                <TextField
-                  label="Schema / Profile image path"
+                <ImageUploadField
+                  label="Schema / Profile image"
                   value={content.site.image}
+                  folder="seo"
                   onChange={(value) => setContent({ ...content, site: { ...content.site, image: value } })}
                 />
                 <TagInput

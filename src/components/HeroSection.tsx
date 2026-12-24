@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { ArrowRight, Mail, MapPin } from "lucide-react";
+import { getOptimizedImageUrl } from "@/lib/cloudinary";
 import type { HeroContent, ProfileContent } from "@/types/portfolio";
 
 export default function HeroSection({ hero, profile }: { hero: HeroContent; profile: ProfileContent }) {
@@ -56,7 +57,7 @@ export default function HeroSection({ hero, profile }: { hero: HeroContent; prof
         <div className="relative">
           <div className="relative overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-100 shadow-[0_20px_50px_-24px_rgba(15,23,42,0.3)]">
             <Image
-              src={hero.image}
+              src={getOptimizedImageUrl(hero.image, { width: 1200 })}
               alt={hero.imageAlt}
               width={900}
               height={1100}

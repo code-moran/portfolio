@@ -89,6 +89,31 @@ export type FooterContent = {
   copyright: string;
 };
 
+export type BlogBlock =
+  | { id: string; type: "paragraph"; text: string }
+  | { id: string; type: "heading"; text: string }
+  | { id: string; type: "subheading"; text: string }
+  | { id: string; type: "quote"; text: string; attribution?: string }
+  | { id: string; type: "code"; language: string; code: string }
+  | { id: string; type: "list"; ordered?: boolean; items: string[] }
+  | { id: string; type: "image"; url: string; caption?: string }
+  | { id: string; type: "divider" };
+
+export type BlogPost = {
+  id: string;
+  slug: string;
+  title: string;
+  subtitle: string;
+  excerpt: string;
+  coverImage?: string;
+  category: string;
+  tags: string[];
+  status: "draft" | "published";
+  publishedAt: string;
+  updatedAt: string;
+  blocks: BlogBlock[];
+};
+
 export type PortfolioContent = {
   site: SiteContent;
   profile: ProfileContent;
@@ -96,6 +121,7 @@ export type PortfolioContent = {
   about: AboutContent;
   projectsSection: ProjectsSectionContent;
   projects: ProjectContent[];
+  posts?: BlogPost[];
   contact: ContactContent;
   footer: FooterContent;
 };

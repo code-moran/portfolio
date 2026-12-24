@@ -22,6 +22,7 @@ import { getProjectSlug } from "@/lib/projects";
 import type { ProjectContent, ProjectsSectionContent } from "@/types/portfolio";
 import { SectionCard, TagInput, TextAreaField, TextField } from "./AdminFields";
 import { ConfirmDialog, SlideOver, UndoToast } from "./CrudPrimitives";
+import ImageUploadField from "./ImageUploadField";
 
 type StatusFilter = "all" | "featured" | "needs-links";
 type ViewMode = "table" | "grid";
@@ -725,13 +726,15 @@ export default function ProjectsEditor({
                 placeholder="2026"
                 onChange={(date) => setDraft({ ...draft, date })}
               />
-              <TextField
-                label="Cover image path"
-                value={draft.image ?? ""}
-                placeholder="/project1.png"
-                onChange={(image) => setDraft({ ...draft, image })}
-              />
             </div>
+
+            <ImageUploadField
+              label="Project cover image"
+              value={draft.image ?? ""}
+              folder="projects"
+              placeholder="/project1.png or upload via Cloudinary"
+              onChange={(image) => setDraft({ ...draft, image })}
+            />
 
             <TextAreaField
               label="Description"

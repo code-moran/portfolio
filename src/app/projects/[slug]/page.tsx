@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Calendar, CheckCircle2, ChevronRight, ExternalLink, Github, Layers, Mail, Tag } from "lucide-react";
 import Footer from "@/components/Footer";
 import Navigation from "@/components/Navigation";
+import { getOptimizedImageUrl } from "@/lib/cloudinary";
 import { getPortfolioContent } from "@/lib/portfolio-content";
 import { findProjectBySlug, getProjectSlug, getRelatedProjects, isRealProjectUrl } from "@/lib/projects";
 import { absoluteUrl, buildBreadcrumbJsonLd, buildPageMetadata, getSiteUrl, serializeJsonLd } from "@/lib/seo";
@@ -188,7 +189,7 @@ export default async function ProjectDetailsPage({ params }: Props) {
               <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_12px_36px_-20px_rgba(15,23,42,0.22)]">
                 <div className="relative aspect-[16/9] w-full bg-slate-100">
                   <Image
-                    src={project.image}
+                    src={getOptimizedImageUrl(project.image, { width: 1440 })}
                     alt={`${project.title} preview`}
                     fill
                     priority
