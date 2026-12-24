@@ -96,7 +96,10 @@ export function buildPageMetadata({
   };
 }
 
-export function buildHomeJsonLd(content: PortfolioContent) {
+export function buildHomeJsonLd(
+  content: PortfolioContent,
+  faqs?: Array<{ question: string; answer: string }>,
+) {
   const baseUrl = getSiteUrl(content.site.url);
   const imageUrl = absoluteUrl(content.site.image, content.site.url);
   const locality = content.profile.location.split(",")[0]?.trim() || content.profile.location;
@@ -185,6 +188,22 @@ export function buildHomeJsonLd(content: PortfolioContent) {
           })),
         },
       },
+      ...(faqs && faqs.length > 0
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": `${baseUrl}/#faq`,
+              mainEntity: faqs.map((faq) => ({
+                "@type": "Question",
+                name: faq.question,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: faq.answer,
+                },
+              })),
+            },
+          ]
+        : []),
     ],
   };
 }

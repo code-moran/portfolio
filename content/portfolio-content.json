@@ -1,6 +1,6 @@
 {
   "hero": {
-    "body": "I help organizations design and build web platforms, mobile products, data tools, and operational systems that are easy to use and easier to maintain.",
+    "body": "Systems Development Consultant and Full-Stack Software Engineer based in Nairobi, Kenya — partnering with local and global remote teams to build fast, maintainable web platforms, mobile apps, and data products.",
     "image": "/workspace.jpg",
     "stats": [
       {
@@ -16,9 +16,9 @@
         "value": "20+"
       }
     ],
-    "kicker": "Systems Development Consultant",
-    "headline": "Practical software for teams that need clarity, speed, and reliability.",
-    "imageAlt": "A clean developer workspace",
+    "kicker": "Systems Development Consultant · Nairobi & Remote Worldwide",
+    "headline": "Full-stack web, mobile, and data systems built for clarity, speed, and scale.",
+    "imageAlt": "Titus Njiru developer workspace for full-stack web and mobile systems development",
     "primaryCta": "View work",
     "secondaryCta": "Start a conversation"
   },
@@ -26,19 +26,20 @@
     "url": "https://titusnjiru.dev",
     "name": "Titus Njiru",
     "image": "/workspace.jpg",
-    "title": "Titus Njiru | Systems Development Consultant",
+    "title": "Titus Njiru | Systems Development Consultant & Full-Stack Engineer",
     "keywords": [
       "Titus Njiru",
       "Systems Development Consultant",
-      "Full Stack Developer",
-      "Next.js Developer",
-      "React Developer",
-      "Nairobi Software Consultant"
+      "Full-Stack Software Engineer",
+      "Web and Mobile App Developer",
+      "Next.js Developer Kenya",
+      "Nairobi Software Consultant",
+      "Remote Full-Stack Developer"
     ],
-    "description": "Systems Development Consultant building reliable web, mobile, and data products for teams and organizations."
+    "description": "Titus Njiru is a Systems Development Consultant and Full-Stack Software Engineer in Nairobi, Kenya building web, mobile, and data products for local and global remote teams."
   },
   "about": {
-    "body": "I work with teams to turn operational needs into stable digital products. My background spans full-stack development, data science, mobile apps, and design, which helps me bridge strategy and delivery without losing sight of the user.",
+    "body": "I work with startups, SMEs, and enterprise teams in Kenya and remotely worldwide to turn operational needs into stable digital products. My background spans full-stack engineering, data science, mobile apps, and UI/UX design — bridging strategy and delivery without losing sight of the user.",
     "kicker": "About",
     "skills": [
       {
@@ -97,7 +98,7 @@
         "category": "CMS & Platforms"
       }
     ],
-    "headline": "Experienced across product, engineering, and implementation.",
+    "headline": "Experienced across product, full-stack engineering, and implementation.",
     "services": [
       "Full-stack web development",
       "Mobile app development",
@@ -111,16 +112,16 @@
     "servicesTitle": "Core Services",
     "skillsHeadline": "A practical toolkit for building and shipping.",
     "workParagraphs": [
-      "I focus on clear requirements, sensible architecture, and interfaces that make everyday tasks faster. The goal is software that remains understandable after launch.",
-      "My consulting work often includes product scoping, system design, implementation, integrations, performance tuning, and mentoring internal teams."
+      "I focus on clear requirements, sensible architecture, and interfaces that make everyday tasks faster. The goal is software that remains understandable and maintainable long after launch.",
+      "My consulting work covers product scoping, system architecture, full-stack implementation, payment and third-party integrations, performance tuning, and mentoring internal engineering teams."
     ]
   },
   "footer": {
-    "summary": "Systems Development Consultant building useful, maintainable software for teams and organizations.",
+    "summary": "Systems Development Consultant & Full-Stack Software Engineer in Nairobi, Kenya — building maintainable web, mobile, and data software for local and global remote teams.",
     "copyright": "© 2026 Titus Njiru. All rights reserved."
   },
   "contact": {
-    "body": "Send a short brief, ask about availability, or reach out directly. I respond best to clear goals, constraints, and timelines.",
+    "body": "Available for consulting, product builds, and technical advisory in Nairobi, Kenya and remotely worldwide. Send a short brief with your goals, constraints, and timeline.",
     "kicker": "Contact",
     "headline": "Let's talk through the system you want to build."
   },
@@ -136,14 +137,25 @@
   "projects": [
     {
       "id": 1,
+      "slug": "e-commerce-platform",
       "date": "2024",
-      "live": "#",
+      "live": "",
       "image": "/project1.png",
       "title": "E-Commerce Platform",
-      "github": "#",
+      "github": "",
       "category": "Full Stack",
       "featured": true,
-      "description": "A full-stack commerce platform with authentication, payments, inventory management, and an admin workspace.",
+      "role": "Lead Full-Stack Engineer",
+      "client": "Multi-Channel Retail Brand",
+      "duration": "4 months",
+      "description": "A full-stack commerce platform with role-based authentication, card & mobile payments, real-time inventory management, and an operations admin workspace.",
+      "challenge": "The client was managing online orders, warehouse stock, and payment reconciliation across disconnected spreadsheets and legacy storefront plugins, causing overselling and slow checkout speeds on mobile connections.",
+      "solution": "Architected a unified React and Node.js commerce application backed by PostgreSQL with transactional inventory locking, Stripe payment webhooks, automated order notifications, and a dedicated operations dashboard hosted on AWS.",
+      "impact": [
+        "Eliminated stock overselling via atomic PostgreSQL inventory reservation at checkout",
+        "Streamlined order fulfillment and refund workflows inside a single admin console",
+        "Improved mobile checkout responsiveness and page load times for low-bandwidth users"
+      ],
       "technologies": [
         "React",
         "Node.js",
@@ -154,14 +166,25 @@
     },
     {
       "id": 2,
+      "slug": "task-management-app",
       "date": "2024",
-      "live": "#",
+      "live": "",
       "image": "/project2.jpg",
       "title": "Task Management App",
-      "github": "#",
+      "github": "",
       "category": "Web App",
       "featured": true,
-      "description": "A collaborative task system for teams with realtime updates, structured workflows, and shared project visibility.",
+      "role": "Systems Architect & Full-Stack Developer",
+      "client": "Distributed Operations Team",
+      "duration": "3 months",
+      "description": "A collaborative task and workflow system for distributed teams with real-time updates, role permissions, structured approvals, and shared project visibility.",
+      "challenge": "Cross-functional teams struggled with scattered status updates across chat threads and email, making it difficult to track blockers, handoffs, and weekly delivery milestones.",
+      "solution": "Built a Next.js and TypeScript web application powered by Prisma and Socket.io for instant board synchronization, granular workspace permissions, activity audit trails, and filterable sprint views.",
+      "impact": [
+        "Real-time task state updates across distributed team members with sub-second sync",
+        "Centralized project handoffs, due-date tracking, and accountability in one workspace",
+        "Reduced weekly status-meeting overhead through live executive progress summaries"
+      ],
       "technologies": [
         "Next.js",
         "TypeScript",
@@ -171,13 +194,24 @@
     },
     {
       "id": 3,
+      "slug": "mobile-fitness-app",
       "date": "2023",
-      "live": "#",
+      "live": "",
       "title": "Mobile Fitness App",
-      "github": "#",
+      "github": "",
       "category": "Mobile",
       "featured": false,
-      "description": "A cross-platform app for workout plans, progress tracking, and member engagement.",
+      "role": "Mobile Application Developer",
+      "client": "Health & Wellness Studio",
+      "duration": "3 months",
+      "description": "A cross-platform iOS and Android app for structured workout plans, progress tracking, habit reminders, and member engagement.",
+      "challenge": "Members dropped off after the first month because training programs were shared as static PDFs with no progress tracking, session reminders, or coach feedback loop.",
+      "solution": "Developed a cross-platform React Native and Expo mobile application backed by Firebase Auth and Firestore, featuring offline-first workout logging, Redux state persistence, and push notification reminders.",
+      "impact": [
+        "Delivered a single codebase supporting both Android and iOS devices",
+        "Enabled offline workout logging with automatic cloud sync once reconnected",
+        "Increased recurring weekly session completion through structured progress charts"
+      ],
       "technologies": [
         "React Native",
         "Firebase",
@@ -187,13 +221,24 @@
     },
     {
       "id": 4,
+      "slug": "analytics-dashboard",
       "date": "2023",
-      "live": "#",
+      "live": "",
       "title": "Analytics Dashboard",
-      "github": "#",
+      "github": "",
       "category": "Data Science",
       "featured": false,
-      "description": "A business intelligence dashboard with forecasting, visual reports, and practical operating metrics.",
+      "role": "Data & Full-Stack Consultant",
+      "client": "Operations & Finance Team",
+      "duration": "2.5 months",
+      "description": "A business intelligence dashboard with demand forecasting, interactive visual reports, and practical operating KPIs for decision-makers.",
+      "challenge": "Leadership waited days for manual Excel compilations every month, delaying inventory and revenue decisions and leaving anomalies undetected until quarter-end.",
+      "solution": "Designed a Python data pipeline and forecasting model paired with an interactive Vue.js and D3.js reporting interface supporting drill-down filters, trend projections, and exportable executive summaries.",
+      "impact": [
+        "Replaced manual monthly spreadsheet reporting with automated live KPI views",
+        "Surfaced seasonal demand trends early using predictive forecasting models",
+        "Empowered non-technical managers to slice regional performance in seconds"
+      ],
       "technologies": [
         "Vue.js",
         "Python",
@@ -203,13 +248,24 @@
     },
     {
       "id": 5,
+      "slug": "real-estate-platform",
       "date": "2023",
-      "live": "#",
+      "live": "",
       "title": "Real Estate Platform",
-      "github": "#",
+      "github": "",
       "category": "Web Platform",
       "featured": false,
-      "description": "A property listing platform with search, virtual tours, and finance tools for buyers.",
+      "role": "Full-Stack Web Developer",
+      "client": "Property Marketplace",
+      "duration": "4 months",
+      "description": "A property discovery platform with interactive map search, rich listing filters, virtual tour embeds, and buyer financing estimators.",
+      "challenge": "Prospective buyers faced slow, cluttered listing directories with poor location filtering and no way to estimate monthly affordability while browsing neighborhoods.",
+      "solution": "Built a React and GraphQL web platform backed by MongoDB and Mapbox, delivering fast geospatial boundary searches, saved searches, agent inquiry routing, and built-in affordability calculators.",
+      "impact": [
+        "Interactive Mapbox neighborhood search with instant price, bedroom, and amenity filtering",
+        "Reduced API over-fetching on listing pages using typed GraphQL queries",
+        "Improved lead quality by pairing property listings with upfront finance estimation"
+      ],
       "technologies": [
         "React",
         "GraphQL",
@@ -219,13 +275,24 @@
     },
     {
       "id": 6,
+      "slug": "blockchain-voting-system",
       "date": "2022",
-      "live": "#",
+      "live": "",
       "title": "Blockchain Voting System",
-      "github": "#",
+      "github": "",
       "category": "Blockchain",
       "featured": false,
-      "description": "A secure voting prototype focused on transparency, auditability, and immutable records.",
+      "role": "Smart Contract & Frontend Engineer",
+      "client": "Governance Research Prototype",
+      "duration": "2 months",
+      "description": "A verifiable voting prototype focused on transparency, auditability, duplicate-vote prevention, and immutable tally records.",
+      "challenge": "Organizational elections frequently suffer from low trust in opaque manual tallying and difficulty independently auditing final vote counts without exposing voter choices.",
+      "solution": "Implemented Solidity smart contracts on Ethereum with voter eligibility verification, single-vote enforcement, and a React + Web3.js interface displaying real-time verifiable election tallies.",
+      "impact": [
+        "Enforced cryptographic one-voter-one-ballot rules on-chain",
+        "Provided transparent, independently auditable tally verification in real time",
+        "Demonstrated end-to-end decentralized governance workflow from registration to results"
+      ],
       "technologies": [
         "Solidity",
         "Web3.js",
@@ -235,7 +302,7 @@
     }
   ],
   "projectsSection": {
-    "body": "A sample of systems, apps, and dashboards across product categories. The emphasis is on practical workflows, readable interfaces, and reliable delivery.",
+    "body": "A sample of production systems, web platforms, mobile apps, and data dashboards across industries. Click any project to read the challenge, architecture, and outcomes.",
     "kicker": "Selected Work",
     "headline": "Projects with clear outcomes and maintainable foundations."
   }

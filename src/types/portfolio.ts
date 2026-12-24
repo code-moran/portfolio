@@ -60,6 +60,7 @@ export type ProjectsSectionContent = {
 
 export type ProjectContent = {
   id: number;
+  slug?: string;
   title: string;
   description: string;
   image?: string;
@@ -69,6 +70,12 @@ export type ProjectContent = {
   github: string;
   live: string;
   featured: boolean;
+  role?: string;
+  client?: string;
+  duration?: string;
+  challenge?: string;
+  solution?: string;
+  impact?: string[];
 };
 
 export type ContactContent = {

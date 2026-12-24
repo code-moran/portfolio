@@ -95,7 +95,16 @@ export async function savePortfolioContent(content: PortfolioContent) {
     });
   }
 
-  await writeFileContent(content);
+  try {
+    await writeFileContent(content);
+  } catch (error) {
+    // On serverless platforms (e.g. Vercel), the filesystem is read-only.
+    // Only fail if no database was configured to persist the update.
+    if (!prisma) {
+      throw error;
+    }
+  }
+
   revalidateTag(contentTag, "max");
 }
 

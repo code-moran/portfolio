@@ -2,6 +2,7 @@ import Navigation from "@/components/Navigation";
 import HeroSection from "@/components/HeroSection";
 import AboutSection from "@/components/AboutSection";
 import ProjectsSection from "@/components/ProjectsSection";
+import FaqSection, { CONSULTING_FAQS } from "@/components/FaqSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
 import { getPortfolioContent } from "@/lib/portfolio-content";
@@ -23,7 +24,7 @@ export async function generateMetadata() {
 
 export default async function Home() {
   const content = await getPortfolioContent();
-  const jsonLd = buildHomeJsonLd(content);
+  const jsonLd = buildHomeJsonLd(content, CONSULTING_FAQS);
 
   return (
     <>
@@ -38,6 +39,7 @@ export default async function Home() {
         </div>
         <AboutSection about={content.about} />
         <ProjectsSection section={content.projectsSection} projects={content.projects} />
+        <FaqSection />
         <ContactSection contact={content.contact} profile={content.profile} />
       </main>
       <Footer profile={content.profile} footer={content.footer} />
