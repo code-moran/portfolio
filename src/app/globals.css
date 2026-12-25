@@ -23,6 +23,15 @@
     @apply bg-slate-50 font-sans text-slate-950 antialiased;
   }
 
+  button,
+  a,
+  [role="button"],
+  [role="tab"],
+  [role="switch"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   h1,
   h2,
   h3 {
@@ -80,6 +89,14 @@
       linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
     background-size: 32px 32px;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .panel-interactive:hover,
+  .btn-primary:hover,
+  .btn-secondary:hover {
+    transform: none !important;
   }
 }
 

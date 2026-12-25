@@ -14,6 +14,9 @@ const utilityLinks = [
   { label: "Utilities Hub", href: "/utilities" },
   { label: "Kenya PAYE Calculator", href: "/utilities/paye-calculator" },
   { label: "Compound Interest Calculator", href: "/utilities/compound-interest-calculator" },
+  { label: "Loan & Mortgage Calculator", href: "/utilities/loan-calculator" },
+  { label: "VAT & Invoice Calculator", href: "/utilities/vat-calculator" },
+  { label: "Project & Rate Estimator", href: "/utilities/project-estimator" },
 ];
 
 export default function Footer({ profile, footer }: { profile: ProfileContent; footer: FooterContent }) {

@@ -135,7 +135,7 @@ export default function Navigation({ profile }: { profile: ProfileContent }) {
   }, [menuId, closeMenu]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-[100] isolate border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-[100] isolate border-b border-slate-200/80 bg-white md:bg-white/90 md:backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:gap-6 lg:px-8">
         <Link
           href="/#home"
@@ -211,14 +211,14 @@ export default function Navigation({ profile }: { profile: ProfileContent }) {
           <label
             htmlFor={toggleId}
             aria-label="Close menu"
-            className="mobile-menu-motion pointer-events-none fixed inset-x-0 bottom-0 top-16 z-[100] cursor-default bg-slate-950/40 opacity-0 transition-opacity duration-200 ease-out peer-checked:pointer-events-auto peer-checked:opacity-100"
+            className="mobile-menu-motion pointer-events-none hidden fixed inset-x-0 bottom-0 top-16 z-[100] cursor-default bg-slate-950/40 opacity-0 transition-opacity duration-200 ease-out peer-checked:pointer-events-auto peer-checked:block peer-checked:opacity-100"
           />
 
           <nav
             id={menuId}
             aria-label="Mobile navigation"
             data-open={isOpen ? "true" : "false"}
-            className="mobile-menu-motion pointer-events-none invisible fixed inset-x-0 top-16 z-[101] max-h-[min(32rem,calc(100dvh-4rem))] origin-top -translate-y-2 overflow-y-auto overscroll-contain border-b border-slate-200 bg-white opacity-0 shadow-[0_12px_40px_-16px_rgba(15,23,42,0.35)] transition-[opacity,transform,visibility] duration-200 ease-out peer-checked:pointer-events-auto peer-checked:visible peer-checked:translate-y-0 peer-checked:opacity-100"
+            className="mobile-menu-motion pointer-events-none invisible hidden fixed inset-x-0 top-16 z-[101] max-h-[min(32rem,calc(100dvh-4rem))] origin-top -translate-y-2 overflow-y-auto overscroll-contain border-b border-slate-200 bg-white opacity-0 shadow-[0_12px_40px_-16px_rgba(15,23,42,0.35)] transition-[opacity,transform,visibility] duration-200 ease-out peer-checked:pointer-events-auto peer-checked:visible peer-checked:block peer-checked:translate-y-0 peer-checked:opacity-100"
           >
             <div className="mx-auto flex max-w-7xl flex-col px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
               <p className="px-1 pb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-cyan-700">

@@ -372,7 +372,7 @@ export default function ContactSection({
             <div
               ref={scrollBoxRef}
               aria-live="polite"
-              className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6"
+              className="flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6"
             >
               {/* Q1 */}
               <HostBubble>
@@ -387,7 +387,7 @@ export default function ContactSection({
                         key={item.id}
                         type="button"
                         onClick={() => handleSelectTopic(item.label)}
-                        className="min-h-9 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-2xs transition-all hover:border-slate-950 hover:bg-slate-950 hover:text-white sm:text-sm"
+                        className="min-h-10 cursor-pointer touch-manipulation select-none rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-2xs transition-colors active:scale-[0.98] active:border-slate-950 active:bg-slate-950 active:text-white hover:border-slate-950 hover:bg-slate-950 hover:text-white sm:min-h-9 sm:py-1.5 sm:text-sm"
                       >
                         {item.label}
                       </button>
@@ -442,7 +442,7 @@ export default function ContactSection({
                         key={item}
                         type="button"
                         onClick={() => handleSelectTimeline(item)}
-                        className="min-h-9 rounded-full border border-slate-200 bg-white px-4 py-1.5 font-mono text-xs font-semibold text-slate-800 shadow-2xs transition-all hover:border-slate-950 hover:bg-slate-950 hover:text-white"
+                        className="min-h-10 cursor-pointer touch-manipulation select-none rounded-full border border-slate-200 bg-white px-4 py-2 font-mono text-xs font-semibold text-slate-800 shadow-2xs transition-colors active:scale-[0.98] active:border-slate-950 active:bg-slate-950 active:text-white hover:border-slate-950 hover:bg-slate-950 hover:text-white sm:min-h-9 sm:py-1.5"
                       >
                         {item}
                       </button>

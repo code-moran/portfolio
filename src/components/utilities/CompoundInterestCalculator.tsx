@@ -428,6 +428,7 @@ function CompoundInterestCalculatorInner({ initial }: { initial: InitialValues }
                   key={preset.id}
                   type="button"
                   title={preset.note}
+                  onMouseDown={(event) => event.preventDefault()}
                   onClick={() => applyAssetPreset(preset)}
                   className={`min-h-9 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors sm:min-h-8 ${
                     activePresetId === preset.id
@@ -458,6 +459,7 @@ function CompoundInterestCalculatorInner({ initial }: { initial: InitialValues }
                   <button
                     key={preset}
                     type="button"
+                    onMouseDown={(event) => event.preventDefault()}
                     onClick={() => setYears(preset)}
                     className={`min-h-9 rounded-lg px-2 py-1.5 font-mono text-xs font-semibold transition-colors sm:min-h-8 sm:px-2.5 sm:py-1 ${
                       years === preset
@@ -481,6 +483,7 @@ function CompoundInterestCalculatorInner({ initial }: { initial: InitialValues }
                         <button
                           key={preset.value}
                           type="button"
+                          onMouseDown={(event) => event.preventDefault()}
                           onClick={() => setTargetGoal(preset.value)}
                           className={`min-h-8 rounded-lg px-2 py-1 font-mono text-xs font-semibold transition-colors ${
                             targetGoal === preset.value

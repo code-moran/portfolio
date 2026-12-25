@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Calculator, Landmark, TrendingUp } from "lucide-react";
+import { ArrowUpRight, Briefcase, Home, Landmark, Receipt, TrendingUp } from "lucide-react";
 import UtilityShell from "@/components/utilities/UtilityShell";
 import { buildCollectionPageJsonLd, buildPageMetadata, serializeJsonLd } from "@/lib/seo";
 
 const pageTitle = "Utilities";
-const pageDescription = "Free mini apps and calculators for Kenya payroll, finance planning, and everyday product decisions.";
+const pageDescription =
+  "Free calculators and mini apps for Kenya PAYE & consultancy tax, compound interest, loan & mortgage amortization, 16% VAT invoicing, and consulting project estimates.";
 const pagePath = "/utilities";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -15,24 +16,54 @@ export const metadata: Metadata = buildPageMetadata({
   useRouteOgImage: true,
   keywords: [
     "Kenya calculators",
-    "PAYE calculator",
-    "compound interest calculator",
-    "Titus Njiru utilities",
+    "Kenya PAYE calculator",
+    "compound interest calculator KES",
+    "Kenya loan calculator",
+    "Kenya VAT calculator",
+    "software project estimator",
   ],
 });
 
 const utilities = [
   {
-    title: "PAYE Calculator",
-    description: "Estimate Kenya monthly PAYE, SHIF, housing levy, reliefs, deductions, and net pay.",
+    title: "Kenya PAYE & Consultancy Tax Calculator",
+    tag: "Payroll & Tax",
+    description:
+      "Estimate 2026 Kenya monthly PAYE, NSSF Year 4, SHIF (2.75%), Housing Levy, part-time secondary PAYE, and 5%/20% consultancy withholding tax.",
     href: "/utilities/paye-calculator",
     icon: Landmark,
   },
   {
-    title: "Compound Interest Calculator",
-    description: "Project long-term savings or investment growth with recurring contributions.",
+    title: "Compound Interest & Inflation Calculator",
+    tag: "Investing",
+    description:
+      "Project savings and MMF/SACCO/IFB growth with WHT, inflation adjustment, step-up contributions, goal planning, and CSV export.",
     href: "/utilities/compound-interest-calculator",
     icon: TrendingUp,
+  },
+  {
+    title: "Loan & Mortgage Amortization Calculator",
+    tag: "Borrowing",
+    description:
+      "Compare reducing balance vs. flat-rate monthly payments in KES, model extra monthly payments, and export full schedules.",
+    href: "/utilities/loan-calculator",
+    icon: Home,
+  },
+  {
+    title: "Kenya VAT & Invoice Calculator",
+    tag: "Invoicing",
+    description:
+      "Add or extract 16% Kenya VAT, factor in 2% Withholding VAT (WHVAT) and 5% consultancy WHT, and copy invoice totals.",
+    href: "/utilities/vat-calculator",
+    icon: Receipt,
+  },
+  {
+    title: "Software Project & Rate Estimator",
+    tag: "Consulting",
+    description:
+      "Scope phase-by-phase software quotes in KES or USD with contingency and VAT, or reverse-calculate your freelance day rate.",
+    href: "/utilities/project-estimator",
+    icon: Briefcase,
   },
 ];
 
@@ -55,9 +86,9 @@ export default function UtilitiesPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <UtilityShell
-        kicker="Mini Apps"
-        title="Utilities for quick planning and everyday calculations."
-        description="A small collection of focused tools for payroll, finance, and product planning. More utilities can be added here over time."
+        kicker="Mini Apps & Calculators"
+        title="Practical tools for Kenya payroll, finance, and consulting."
+        description="A growing collection of fast, free calculators built for everyday financial decisions, invoicing, and software project planning."
         breadcrumbs={[
           { name: "Home", path: "/" },
           { name: "Utilities", path: pagePath },
@@ -65,42 +96,30 @@ export default function UtilitiesPage() {
       >
         <section className="px-4 py-10 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
-            <div className="grid gap-5 md:grid-cols-2">
-              {utilities.map(({ title, description, href, icon: Icon }) => (
-                <Link key={title} href={href} className="panel-interactive group block p-6">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-4">
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {utilities.map(({ title, tag, description, href, icon: Icon }) => (
+                <Link key={title} href={href} className="panel-interactive group flex flex-col justify-between p-6">
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
                       <div className="rounded-xl border border-cyan-200/80 bg-cyan-50/70 p-3 text-cyan-800">
-                        <Icon size={22} aria-hidden />
+                        <Icon size={21} aria-hidden />
                       </div>
-                      <div>
-                        <h2 className="text-lg font-bold tracking-tight text-slate-950">{title}</h2>
-                        <p className="mt-1.5 text-sm leading-6 text-slate-600">{description}</p>
-                      </div>
+                      <ArrowUpRight
+                        size={18}
+                        aria-hidden
+                        className="mt-1 shrink-0 text-slate-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-slate-950"
+                      />
                     </div>
-                    <ArrowUpRight
-                      size={18}
-                      aria-hidden
-                      className="mt-1 shrink-0 text-slate-400 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-slate-950"
-                    />
+                    <span className="mt-4 inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600">
+                      {tag}
+                    </span>
+                    <h2 className="mt-2.5 text-lg font-bold tracking-tight text-slate-950 group-hover:text-cyan-800">
+                      {title}
+                    </h2>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
                   </div>
                 </Link>
               ))}
-            </div>
-
-            <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-white/80 p-6">
-              <div className="flex items-start gap-4">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-500">
-                  <Calculator size={20} aria-hidden />
-                </div>
-                <div>
-                  <h2 className="text-base font-bold tracking-tight text-slate-950">More tools coming next</h2>
-                  <p className="mt-1 text-sm leading-6 text-slate-600">
-                    This hub is ready for additional mini apps such as loan amortization, VAT, currency
-                    planning, and project estimators.
-                  </p>
-                </div>
-              </div>
             </div>
           </div>
         </section>

@@ -327,6 +327,7 @@ export default function PayeCalculator() {
                     <button
                       key={preset.value}
                       type="button"
+                      onMouseDown={(event) => event.preventDefault()}
                       onClick={() => setGrossPay(preset.value)}
                       className={`min-h-9 rounded-lg px-2 py-1.5 font-mono text-xs font-semibold transition-colors sm:min-h-8 sm:px-2.5 sm:py-1 ${
                         grossPay === preset.value
@@ -509,6 +510,7 @@ export default function PayeCalculator() {
                     <button
                       key={preset.value}
                       type="button"
+                      onMouseDown={(event) => event.preventDefault()}
                       onClick={() => setGrossPay(preset.value)}
                       className={`min-h-9 rounded-lg px-2 py-1.5 font-mono text-xs font-semibold transition-colors sm:min-h-8 sm:px-2.5 sm:py-1 ${
                         grossPay === preset.value
