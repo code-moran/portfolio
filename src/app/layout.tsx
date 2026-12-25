@@ -97,6 +97,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} scroll-smooth`}
       data-scroll-behavior="smooth"
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){var g=typeof globalThis==='object'?globalThis:window;if(!('globalThis'in window)){window.globalThis=g;}if(!Object.hasOwn){Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k);};}if(!Object.fromEntries){Object.fromEntries=function(it){var o={};if(it){for(var i=0,a=Array.from(it);i<a.length;i++){o[a[i][0]]=a[i][1];}}return o;};}if(!Promise.allSettled){Promise.allSettled=function(ps){return Promise.all(Array.from(ps).map(function(p){return Promise.resolve(p).then(function(v){return{status:'fulfilled',value:v};},function(r){return{status:'rejected',reason:r};});}));};}if(!Array.prototype.at){Array.prototype.at=function(n){n=Math.trunc(n)||0;if(n<0)n+=this.length;if(n<0||n>=this.length)return undefined;return this[n];};}if(!String.prototype.replaceAll){String.prototype.replaceAll=function(s,r){if(s instanceof RegExp){if(!s.global)throw new TypeError('replaceAll requires global RegExp');return this.replace(s,r);}return this.split(String(s)).join(typeof r==='function'?r:String(r));};}if(typeof g.queueMicrotask!=='function'){g.queueMicrotask=function(cb){Promise.resolve().then(cb).catch(function(e){setTimeout(function(){throw e;},0);});};}})();",
+          }}
+        />
+      </head>
       <body className="bg-slate-50 font-sans text-slate-950 selection:bg-cyan-100 selection:text-cyan-950">
         <a
           href="#main-content"
